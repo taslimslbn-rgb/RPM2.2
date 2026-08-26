@@ -1,0 +1,1291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, minimum-scale=1, viewport-fit=cover, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Virtual Lab — Discussion Text: Argument Mapping &amp; Oral Arguments</title>
+<style>
+:root{
+  --navy:#071b2e; --navy2:#0d2a44; --teal:#0fb9b1; --teal2:#0a8f88;
+  --cyan:#4fd8e0; --amber:#f5b942; --amber2:#e09a1f; --leaf:#6bd68f;
+  --ink:#eaf6f6; --muted:#9fc4c6; --danger:#e06a6a; --card:#0f2f4a;
+  --radius:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{width:100%; height:100%; overflow:hidden; background:#02090f; font-family:'Segoe UI',Tahoma,sans-serif; color:var(--ink);}
+button{font-family:inherit; cursor:pointer;}
+
+/* ---------- SPLASH ---------- */
+#splash{
+  position:fixed; inset:0; z-index:200;
+  background:radial-gradient(circle at 30% 20%, #123a52 0%, #071b2e 60%, #030d16 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  text-align:center; padding:20px;
+}
+#splash .badge{width:110px; height:110px; border-radius:50%; background:conic-gradient(var(--teal),var(--amber),var(--leaf),var(--teal)); display:flex; align-items:center; justify-content:center; box-shadow:0 0 40px rgba(15,185,177,.5); animation:spin 6s linear infinite;}
+#splash .badge span{background:var(--navy); width:88px; height:88px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:51px;}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#splash h1{font-size:clamp(30px,4.5vw,48px); color:var(--cyan); letter-spacing:.5px;}
+#splash p{color:var(--muted); max-width:560px; font-size:21px; line-height:1.5;}
+#splash .bar{width:280px; height:8px; background:#0a2436; border-radius:6px; overflow:hidden; border:1px solid #1c4a63;}
+#splash .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--teal),var(--leaf)); transition:width .1s;}
+#splash .pct{font-size:18px; color:var(--muted);}
+#startBtn{margin-top:8px; padding:12px 34px; border-radius:30px; border:none; background:linear-gradient(90deg,var(--teal),var(--leaf)); color:#04241f; font-weight:700; font-size:22.5px; letter-spacing:.4px; display:none; box-shadow:0 6px 18px rgba(107,214,143,.35);}
+#startBtn:active{transform:scale(.97);}
+
+/* ---------- STAGE (16:9) ---------- */
+#stageWrap{position:fixed; inset:0; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+#stage{
+  width:1280px; height:720px; position:relative; transform-origin:center center;
+  background:linear-gradient(160deg,#08202f 0%, #0a2c40 55%, #082334 100%);
+  display:flex; flex-direction:column; overflow:hidden; border-radius:6px;
+  box-shadow:0 0 60px rgba(0,0,0,.6);
+}
+
+/* header */
+#hdr{display:flex; align-items:center; justify-content:space-between; padding:10px 20px; background:rgba(3,15,25,.65); border-bottom:1px solid #163c52; flex:0 0 auto;}
+#hdr .title{display:flex; align-items:center; gap:10px;}
+#hdr .title .logo{width:34px; height:34px; border-radius:50%; background:conic-gradient(var(--teal),var(--amber),var(--leaf)); display:flex; align-items:center; justify-content:center; font-size:24px;}
+#hdr .title .logo span{background:var(--navy); width:27px; height:27px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
+#hdr h1{font-size:22.5px; color:var(--cyan); line-height:1.1;}
+#hdr h1 small{display:block; font-size:15px; color:var(--muted); font-weight:400;}
+#hdr .tools{display:flex; gap:8px; align-items:center;}
+#hdr .tools button{background:#103349; border:1px solid #1c4a63; color:var(--ink); border-radius:8px; width:32px; height:32px; font-size:21px;}
+#hdr .tools button:hover{background:#164460;}
+#meetingSel{background:#103349; border:1px solid #1c4a63; color:var(--ink); border-radius:8px; padding:6px 10px; font-size:18px;}
+
+/* nav tabs */
+#tabs{display:flex; gap:4px; padding:0 16px; background:rgba(3,15,25,.4); flex:0 0 auto; border-bottom:1px solid #163c52;}
+#tabs button{background:transparent; border:none; color:var(--muted); padding:9px 14px; font-size:18.75px; font-weight:600; border-bottom:3px solid transparent; letter-spacing:.3px;}
+#tabs button.active{color:var(--cyan); border-bottom-color:var(--teal);}
+#tabs button:hover{color:var(--ink);}
+#tabs .lockicon{font-size:15px; margin-left:3px;}
+
+/* main content */
+#content{flex:1 1 auto; position:relative; overflow:hidden; padding:16px 22px;}
+.pane{position:absolute; inset:0; padding:16px 22px; overflow-y:auto; display:none;}
+.pane.active{display:block;}
+.pane::-webkit-scrollbar{width:6px;} .pane::-webkit-scrollbar-thumb{background:#1c4a63; border-radius:4px;}
+
+h2.panehead{color:var(--amber); font-size:25.5px; margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+.card{background:var(--card); border:1px solid #17415c; border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.card h3{color:var(--cyan); font-size:20.25px; margin-bottom:6px;}
+.card p, .card li{font-size:18.75px; color:#d8ecec; line-height:1.55;}
+.card ul, .card ol{margin-left:18px; margin-top:4px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.pill{display:inline-block; background:#0a2436; border:1px solid #1c4a63; color:var(--leaf); font-size:16.5px; padding:3px 10px; border-radius:20px; margin:2px 4px 2px 0;}
+.tp-box{background:#0a2436; border-left:4px solid var(--amber); border-radius:8px; padding:10px 14px; font-size:18.75px; color:#f3e3c2;}
+.tp-box b{color:var(--amber);}
+
+/* meeting chips (theory/sim/lkpd) */
+.meet-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+.meet-chips button{background:#0a2436; border:1px solid #1c4a63; color:var(--muted); padding:6px 12px; border-radius:20px; font-size:17.25px;}
+.meet-chips button.active{background:var(--teal); color:#03211f; border-color:var(--teal); font-weight:700;}
+
+/* simulation widgets */
+.sim-area{display:flex; gap:14px; flex-wrap:wrap;}
+.sim-box{flex:1; min-width:260px; background:#0a2436; border:1px solid #1c4a63; border-radius:12px; padding:14px;}
+.chip-word{display:inline-block; background:#123349; border:1px solid #245066; padding:6px 12px; border-radius:8px; margin:4px; font-size:18.75px;}
+.chip-word.sel{background:var(--teal); color:#03211f; border-color:var(--teal); font-weight:700;}
+.chip-word.correct{background:var(--leaf); color:#04241f; border-color:var(--leaf);}
+.chip-word.wrong{background:var(--danger); color:#2a0a0a; border-color:var(--danger);}
+.order-slot{display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; background:#04141f; border:1px dashed #245066; border-radius:8px; margin:3px; padding:0 10px; font-size:18px; color:var(--muted);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.zone{min-height:120px; background:#04141f; border:2px dashed #245066; border-radius:10px; padding:10px;}
+.zone h4{font-size:17.25px; color:var(--cyan); margin-bottom:6px;}
+.passage{font-size:19.5px; line-height:1.9; color:#dfeeee;}
+.passage span.word{cursor:pointer; padding:1px 2px; border-radius:4px;}
+.passage span.word:hover{background:#164460;}
+.passage span.word.picked{background:var(--teal); color:#03211f; font-weight:700;}
+.passage span.word.correct{background:var(--leaf); color:#04241f; font-weight:700;}
+.passage span.word.wrong{background:var(--danger);}
+select.fb{background:#0a2436; border:1px solid #245066; color:var(--ink); border-radius:6px; padding:3px 8px; font-size:18px;}
+.actrow{display:flex; gap:10px; margin-top:12px;}
+.btn{background:linear-gradient(90deg,var(--teal),var(--teal2)); color:#03211f; border:none; border-radius:8px; padding:8px 16px; font-size:18.75px; font-weight:700;}
+.btn.secondary{background:#164460; color:var(--ink);}
+.btn.amber{background:linear-gradient(90deg,var(--amber),var(--amber2)); color:#2a1900;}
+.feedback{margin-top:10px; font-size:18.75px; font-weight:600;}
+.feedback.ok{color:var(--leaf);} .feedback.no{color:var(--danger);}
+
+/* LKPD quiz */
+.quiz-wrap{max-width:820px; margin:0 auto;}
+.qcard{background:#0a2436; border:1px solid #1c4a63; border-radius:12px; padding:16px; margin-bottom:12px;}
+.qcard .qn{color:var(--amber); font-size:18px; margin-bottom:6px;}
+.qcard .qtext{font-size:20.25px; margin-bottom:10px; color:var(--ink);}
+.opt{display:block; width:100%; text-align:left; background:#0f2f4a; border:1px solid #1c4a63; color:var(--ink); border-radius:8px; padding:8px 12px; margin-bottom:6px; font-size:18.75px;}
+.opt.sel{border-color:var(--teal); background:#123c47; font-weight:700;}
+#lkpdIntro input{width:100%; padding:9px 12px; border-radius:8px; border:1px solid #245066; background:#04141f; color:var(--ink); font-size:19.5px; margin-top:6px;}
+.center{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; gap:12px;}
+
+/* lock / results */
+.lockscreen{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:12px;}
+.lockscreen .icon{font-size:63px;}
+.lockscreen input{padding:9px 14px; border-radius:8px; border:1px solid #245066; background:#04141f; color:var(--ink); font-size:21px; width:220px; text-align:center;}
+table.res{width:100%; border-collapse:collapse; font-size:18px;}
+table.res th{background:#103349; color:var(--cyan); padding:7px 8px; text-align:left; position:sticky; top:0;}
+table.res td{padding:6px 8px; border-bottom:1px solid #163c52;}
+table.res tr:hover td{background:#0f2f4a;}
+
+/* developer */
+.dev-card{display:flex; gap:16px; align-items:center;}
+.dev-photo{width:100px; height:100px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--amber)); display:flex; align-items:center; justify-content:center; font-size:51px; font-weight:800; color:#04241f; flex:0 0 auto; overflow:hidden;}
+.dev-photo img{width:100%; height:100%; object-fit:cover; border-radius:50%;}
+
+/* developer profile card */
+.devprofile-card{
+  display:flex; align-items:center; gap:22px; padding:20px 24px; margin-bottom:12px;
+  background:linear-gradient(135deg,#0f2f4a 0%, #0a2436 100%);
+  border:1px solid #1c4a63; border-radius:16px; position:relative; overflow:hidden;
+}
+.devprofile-card::before{content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background:radial-gradient(circle,rgba(15,185,177,.18),transparent 70%);}
+.devphoto-ring{
+  flex:0 0 auto; width:162px; height:162px; border-radius:50%; padding:6px;
+  background:conic-gradient(var(--teal),var(--amber),var(--leaf),var(--cyan),var(--teal));
+  display:flex; align-items:center; justify-content:center; box-shadow:0 4px 18px rgba(15,185,177,.3);
+}
+.devphoto-ring img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid #0a2436; display:block;}
+.devprofile-info{flex:1; position:relative; z-index:1;}
+.devprofile-info h3{font-size:25.5px; color:var(--ink); margin-bottom:2px;}
+.devprofile-info .devrole{font-size:18.75px; color:var(--cyan); font-weight:600; margin-bottom:8px;}
+.devbadges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.devbadge{background:#103349; border:1px solid #245066; color:var(--muted); font-size:16.5px; padding:4px 10px; border-radius:20px;}
+.devmeta{display:flex; flex-direction:column; gap:4px; background:#04141f; border:1px solid #17415c; border-radius:10px; padding:8px 12px;}
+.devmeta-row{display:flex; gap:10px; font-size:18px;}
+.devmeta-label{color:var(--amber); font-weight:700; min-width:52px;}
+.devmeta-val{color:#d8ecec;}
+
+/* footer */
+#ftr{flex:0 0 auto; display:flex; justify-content:space-between; align-items:center; padding:8px 20px; background:rgba(3,15,25,.6); border-top:1px solid #163c52; font-size:16.5px; color:var(--muted);}
+#ftr .fbtn{background:#103349; border:1px solid #1c4a63; color:var(--ink); border-radius:8px; padding:6px 14px; font-size:17.25px;}
+#rotateOverlay{position:fixed; inset:0; background:#02090f; z-index:500; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; color:var(--amber); text-align:center; padding:20px;}
+
+/* custom confirm modal (tidak bergantung pada confirm() bawaan browser, agar tetap berfungsi di preview/webview yang membatasinya) */
+#customConfirmOverlay{position:absolute; inset:0; z-index:120; background:rgba(2,9,15,.72); display:none; align-items:center; justify-content:center; padding:20px;}
+#customConfirmOverlay .confirmCard{background:var(--card); border:1px solid #17415c; border-radius:var(--radius); padding:24px 28px; max-width:420px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+#customConfirmOverlay .confirmCard .icon{font-size:36px; margin-bottom:8px;}
+#customConfirmOverlay .confirmCard p{font-size:18px; color:#d8ecec; margin-bottom:16px; line-height:1.5;}
+#customConfirmOverlay .confirmBtns{display:flex; gap:10px; justify-content:center;}
+
+/* ---------- AUTO-ROTATE TO LANDSCAPE ON MOBILE (Android & iPhone) ---------- */
+/* CSS-based force-landscape: rotates the whole stage 90deg so the lab always
+   renders in landscape 16:9 even if the phone is physically held upright.
+   Applies to phone-width screens in portrait orientation only. */
+@media screen and (max-width: 700px) and (orientation: portrait){
+  html, body{ width:100vh; height:100vw; overflow:hidden; }
+  #stageWrap, #splash, #rotateOverlay{
+    position:fixed; top:0; left:100%;
+    width:100vh; height:100vw;
+    transform-origin:0 0;
+    transform:rotate(90deg);
+  }
+}
+/* iOS Safari address-bar safe height */
+@supports (height: 100dvh){
+  html, body{ height:100dvh; }
+  #stageWrap{ height:100dvh; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="badge"><span>💬</span></div>
+  <h1>Virtual Lab — Discussion Text (Part 2)</h1>
+  <p>Mapping Pros &amp; Cons and Structuring Oral Arguments · Argument Mapping · ARE Model · Cohesive Devices<br>
+  Bahasa Inggris Tingkat Lanjut — Kelas XI, Fase F</p>
+  <div class="bar"><i id="loadBar"></i></div>
+  <div class="pct" id="loadPct">Loading... 0%</div>
+  <button id="startBtn">▶ Mulai</button>
+</div>
+
+<!-- STAGE -->
+<div id="stageWrap">
+<div id="stage">
+  <div id="hdr">
+    <div class="title">
+      <div class="logo"><span>💬</span></div>
+      <h1>Discussion Text (Part 2)<small>Mapping Pros &amp; Cons and Structuring Oral Arguments · Kelas XI Fase F</small></h1>
+    </div>
+    <div class="tools">
+      <select id="meetingSel"></select>
+      <button id="soundBtn" title="Toggle sound">🔊</button>
+      <button id="resetBtn" title="Reset">↺</button>
+      <button id="fsBtn" title="Fullscreen">⛶</button>
+    </div>
+  </div>
+
+  <div id="tabs">
+    <button data-tab="procedure" class="active">Procedure</button>
+    <button data-tab="otp">OTP <span class="lockicon">🔒</span></button>
+    <button data-tab="theory">Theory</button>
+    <button data-tab="simulation">Simulation</button>
+    <button data-tab="lkpd">Worksheet</button>
+    <button data-tab="simkey">Simulation Answer Key <span class="lockicon">🔒</span></button>
+    <button data-tab="lkpdkey">Worksheet Answer Key <span class="lockicon">🔒</span></button>
+    <button data-tab="results">Results <span class="lockicon">🔒</span></button>
+    <button data-tab="developer">Developer</button>
+  </div>
+
+  <div id="content">
+
+    <!-- PROCEDURE -->
+    <section class="pane active" id="pane-procedure">
+      <h2 class="panehead">📋 Procedure / Panduan Penggunaan</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>How to Use This Virtual Lab</h3>
+          <ol>
+            <li>Pilih pertemuan (Meeting 1–3) pada dropdown di pojok kanan atas. Setiap Meeting (1–3) memerlukan OTP dari guru pada tab Theory, Simulation, dan Worksheet.</li>
+            <li>Buka tab <b>Theory</b> untuk mempelajari materi pertemuan tersebut.</li>
+            <li>Lanjutkan ke tab <b>Simulation</b> untuk berlatih secara interaktif.</li>
+            <li>Kerjakan tab <b>Worksheet</b> (LKPD) — isi nama lalu jawab soal Pilihan Ganda dan 5 soal Essay/Uraian.</li>
+            <li>Skor tersimpan otomatis dan hanya dapat dilihat guru melalui tab <b>Results</b> (OTP).</li>
+            <li>Tab <b>Simulation Answer Key</b> dan <b>Worksheet Answer Key</b> khusus guru (OTP) berisi kunci jawaban tiap pertemuan.</li>
+            <li>Tab <b>OTP</b> khusus guru (OTP) berisi daftar seluruh kode OTP Meeting 1–3 untuk Theory, Simulation, dan Worksheet — gunakan ini sebagai referensi guru sebelum menyampaikan OTP ke siswa.</li>
+            <li>Gunakan tombol ↺ untuk mereset progres, dan 🔊 untuk mengatur efek suara.</li>
+            <li>Lab Maya mendukung mode online (Google Apps Script) — bila sudah diaktifkan, hasil LKPD siswa dapat dilihat guru dari perangkat mana pun via tab Results. Lihat file Code.gs untuk panduan aktivasi.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Capaian Pembelajaran (CP)</h3>
+          <p style="font-size:17.25px; color:var(--muted); margin-bottom:6px;">Berdasarkan Keputusan BSKAP No. 046/H/KR/2025 — Bahasa Inggris Tingkat Lanjut, Fase F</p>
+          <p>Pada akhir Fase F, peserta didik menggunakan bahasa Inggris untuk berkomunikasi dengan mitra tutur dari kalangan yang lebih luas, mengembangkan kemampuan menyimak, berbicara, membaca, memirsa, dan menulis teks lisan dan tulis multimoda yang lebih kompleks, termasuk teks argumentatif dan diskusi (discussion text). Peserta didik mampu memahami dan menganalisis ide pokok, isu, serta sudut pandang pro dan kontra dalam teks diskusi, menyusun dan menyampaikan argumen lisan secara logis menggunakan struktur Assertion-Reason-Evidence (ARE), serta menggunakan cohesive devices untuk mempertahankan pendapat secara santun dan persuasif.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tujuan Pembelajaran (TP) per Pertemuan</h3>
+        <ol id="tpMap" style="margin-left:18px; margin-top:4px;"></ol>
+      </div>
+      <div class="card">
+        <h3>3 Pertemuan — Peta Materi</h3>
+        <div id="procMap" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- OTP (locked, teacher only reference) -->
+    <section class="pane" id="pane-otp">
+      <div id="otpLock" class="lockscreen">
+        <div class="icon">🔒</div>
+        <h3 style="color:var(--cyan)">Guru Access Only</h3>
+        <p style="font-size:18px; color:var(--muted); max-width:340px; text-align:center;">Masukkan OTP untuk melihat daftar OTP setiap Meeting (Theory, Simulation, Worksheet) dan OTP akses panel guru lainnya.</p>
+        <input type="password" id="otpPass" placeholder="OTP">
+        <button class="btn" onclick="checkOtpPass()">Buka</button>
+        <div id="otpErr" style="color:var(--danger); font-size:17.25px;"></div>
+      </div>
+      <div id="otpBody" style="display:none;">
+        <h2 class="panehead">🔑 OTP — Daftar Kode Akses</h2>
+        <div class="card">
+          <h3>OTP Panel Guru (berganti otomatis tiap 15 menit)</h3>
+          <p>Digunakan untuk membuka tab <b>Simulation Answer Key</b>, <b>Worksheet Answer Key</b>, dan <b>Results</b>.</p>
+          <div style="display:flex; gap:22px; flex-wrap:wrap; margin-top:12px;">
+            <div style="text-align:center;">
+              <div style="font-size:16.5px; color:var(--muted); margin-bottom:4px;">Simulation Answer Key</div>
+              <div id="otpPanelSimkey" style="font-size:33px; font-weight:800; letter-spacing:4px; color:var(--leaf);">----</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:16.5px; color:var(--muted); margin-bottom:4px;">Worksheet Answer Key</div>
+              <div id="otpPanelLkpdkey" style="font-size:33px; font-weight:800; letter-spacing:4px; color:var(--leaf);">----</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:16.5px; color:var(--muted); margin-bottom:4px;">Results</div>
+              <div id="otpPanelResults" style="font-size:33px; font-weight:800; letter-spacing:4px; color:var(--leaf);">----</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div id="otpCountdown" style="font-size:33px; font-weight:800; color:var(--amber); letter-spacing:.5px;">Berganti otomatis dalam 15:00</div>
+          <p style="font-size:16.5px; color:var(--muted); margin-top:4px;">Kode dihitung otomatis dari jam perangkat — tidak memerlukan koneksi internet.</p>
+        </div>
+        <div class="card">
+          <h3>OTP Meeting 1–3 (Theory / Simulation / Worksheet)</h3>
+          <p style="margin-bottom:8px;">Sampaikan OTP berikut kepada siswa sesuai pertemuan yang sedang berlangsung. Setiap Meeting (1–3) memerlukan OTP.</p>
+          <div style="overflow-x:auto;">
+            <table class="res" id="otpTable">
+              <thead><tr><th>Meeting</th><th>OTP Theory</th><th>OTP Simulation</th><th>OTP Worksheet</th></tr></thead>
+              <tbody id="otpTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THEORY -->
+    <section class="pane" id="pane-theory">
+      <h2 class="panehead">📘 Theory</h2>
+      <div class="meet-chips" id="chipsTheory"></div>
+      <div class="tp-box" id="tpBox" style="margin-bottom:10px;"></div>
+      <div id="theoryBody"></div>
+    </section>
+
+    <!-- SIMULATION -->
+    <section class="pane" id="pane-simulation">
+      <h2 class="panehead">🧪 Simulation</h2>
+      <div class="meet-chips" id="chipsSim"></div>
+      <div id="simBody"></div>
+    </section>
+
+    <!-- LKPD / WORKSHEET -->
+    <section class="pane" id="pane-lkpd">
+      <h2 class="panehead">📝 Worksheet (LKPD)</h2>
+      <div class="meet-chips" id="chipsLkpd"></div>
+      <div id="lkpdBody"></div>
+    </section>
+
+    <!-- SIMULATION ANSWER KEY (locked) -->
+    <section class="pane" id="pane-simkey">
+      <div id="simkeyLock" class="lockscreen">
+        <div class="icon">🔒</div>
+        <h3 style="color:var(--cyan)">Guru Access Only</h3>
+        <p style="font-size:18px; color:var(--muted); max-width:320px; text-align:center;">Masukkan OTP untuk melihat Kunci Jawaban Simulasi. OTP berganti otomatis tiap 15 menit — lihat kode terbaru di Tab OTP.</p>
+        <input type="password" id="simkeyPass" placeholder="OTP">
+        <button class="btn" onclick="checkSimkeyPass()">Buka</button>
+        <div id="simkeyErr" style="color:var(--danger); font-size:17.25px;"></div>
+      </div>
+      <div id="simkeyBody" style="display:none;">
+        <h2 class="panehead">🔑 Simulation Answer Key</h2>
+        <div class="meet-chips" id="chipsSimkey"></div>
+        <div id="simkeyContent"></div>
+      </div>
+    </section>
+
+    <!-- WORKSHEET ANSWER KEY (locked) -->
+    <section class="pane" id="pane-lkpdkey">
+      <div id="lkpdkeyLock" class="lockscreen">
+        <div class="icon">🔒</div>
+        <h3 style="color:var(--cyan)">Guru Access Only</h3>
+        <p style="font-size:18px; color:var(--muted); max-width:320px; text-align:center;">Masukkan OTP untuk melihat Kunci Jawaban Worksheet. OTP berganti otomatis tiap 15 menit — lihat kode terbaru di Tab OTP.</p>
+        <input type="password" id="lkpdkeyPass" placeholder="OTP">
+        <button class="btn" onclick="checkLkpdkeyPass()">Buka</button>
+        <div id="lkpdkeyErr" style="color:var(--danger); font-size:17.25px;"></div>
+      </div>
+      <div id="lkpdkeyBody" style="display:none;">
+        <h2 class="panehead">🔑 Worksheet Answer Key</h2>
+        <div class="meet-chips" id="chipsLkpdkey"></div>
+        <div id="lkpdkeyContent"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS (locked) -->
+    <section class="pane" id="pane-results">
+      <div id="resultsLock" class="lockscreen">
+        <div class="icon">🔒</div>
+        <h3 style="color:var(--cyan)">Guru Access Only</h3>
+        <p style="font-size:18px; color:var(--muted); max-width:320px; text-align:center;">Masukkan OTP untuk melihat Hasil Kerja LKPD siswa. OTP berganti otomatis tiap 15 menit — lihat kode terbaru di Tab OTP.</p>
+        <input type="password" id="resPass" placeholder="OTP">
+        <button class="btn" onclick="checkResultsPass()">Buka</button>
+        <div id="resErr" style="color:var(--danger); font-size:17.25px;"></div>
+      </div>
+      <div id="resultsBody" style="display:none;">
+        <h2 class="panehead">📊 Hasil Kerja LKPD</h2>
+        <div id="resSourceNote"></div>
+        <div class="actrow">
+          <button class="btn secondary" onclick="renderResultsTable()">🔄 Refresh</button>
+          <button class="btn secondary" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn secondary" onclick="clearResults()">🗑 Delete All Data</button>
+        </div>
+        <div style="max-height:520px; overflow-y:auto; margin-top:10px;">
+          <table class="res" id="resTable">
+            <thead><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Meeting</th><th>Skor</th><th>Waktu</th><th>Essay</th></tr></thead>
+            <tbody id="resTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOM CONFIRM MODAL (dipakai oleh Delete All Data, dsb.) -->
+    <div id="customConfirmOverlay">
+      <div class="confirmCard">
+        <div class="icon">⚠️</div>
+        <p id="customConfirmMsg">Yakin?</p>
+        <div class="confirmBtns">
+          <button class="btn secondary" id="customConfirmCancel">Batal</button>
+          <button class="btn amber" id="customConfirmOk">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVELOPER -->
+    <section class="pane" id="pane-developer">
+      <h2 class="panehead">👨‍💻 Developer</h2>
+      <div class="devprofile-card">
+        <div class="devphoto-ring"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAGQAZADASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAABQMEBgcBAggACf/EAEEQAAEDAwIEBAMGBAUCBgMAAAECAwQABREGIQcSMUETUWFxFCIyCCMzNEKBFSRSkRZiobHRcsEXJTVDkuFTgvH/xAAbAQACAwEBAQAAAAAAAAAAAAABAgADBAUHBv/EACoRAAICAQQCAQQDAQADAAAAAAABAhEDBBIhMQVBEwYUIlEyYXEjJIGh/9oADAMBAAIRAxEAPwC+Wfxk1IWFYj/tUeZ/GTUgZ/LftWsEuxoRzwpXtVO39OJzo/zGriZ/Jyv3qn9QHFwe/wCqmj2VTF7LgFNTW1qAQN6gVufCCDUmt09KU55q0buDOuyUBe1aqX6igpuaf6qTXdG+U/N/rRGbHV1WOQ1XerDlCqk9wujZB+btUG1LNS6CAdqLEZEXR9+T60QhSvDwCaGvL+c4pEuKB2NLv2gqyWtXEAfUKcs3EH9QqGCQvHWlG5K0/qNFZmHaTxu4jH1ClBcx/UKg6LgoDHNXlXIj9VWrMitwZORc0/1Csm5oI+sVAVXYj9VJKvCs/VTLKibGWAbkjH1imj1xSei6hQvKj3rxuSlDallmQVFkuRPy59VGIMjmA32qvYcta3RuallneUUgk9OtYMz3G3DaJU2sEdaWTjHWgqLvbGSEOTo4UTgJ5xnNen6ms8BHM/KSNiQBvms9Giw2MAV7rVXXfi/bY8tyNGYWpSE5BI2Uewz2rFs4wwJEX7+KUPcpJ5TnB9RR2sG5FpV4VVDvGGKmMl9MV3Ze6eT6kd8etbSuMDbbjMmNa/i7e8NlIX94g+qamxg3otavb1HdI6ysupmAqBI5XcZU0vZQqQcwOcKBx1pXwOnZtk+VezWN/Osb+dAJvk+VYyfKsb4rwz3NFkPZOcYpWHn4tHvSPfrS0TPxSN+9GHYGF7t+SNR0VIroP5I1HsbVbPsqMV6vYr2KQUwaCai+mjZoJqL6KYDF7D+XozH60GsX5ajMbrQaDE0lAFZphJSOYUQk/WaYSB89GPQj7GvIOb96sPSCsWwDyFV9+r96nukT/wCX49KdE9gjUX55XvQ5IzRPUKf5w0OSn1qiRpRPWvxU0fj/AJY+1R9s/eij0Y/cEelXlcuxo0sJiSwap7UTifjnsH9RqzrrLEWLIJ7iqevD/PMdUO5p0rKMjoSTL8M9aWTeg2Mc1B3ljB3odIWcmnSKLJG9qHGcLNM3tSf5jUYfKsnBpm6FnvToBKZGoAtOAuhE2ep47K2oQlKs7k0rjFTcyCinN60yVVrjenLDOaFWNYiUqAzWpURRExzy9KaPskdqjiSxvzmtScjrWxQc9615SKTgIi5t3psvrTl4GkC2o7496FpEMNHenIWEtlaiEpAySTiozqDUcO1czDKkvSsZzn5Ue/nUMud+lXF4uPPlQxgIBwE+gpJTRZGLZZzmqrRb0qJd8dxP6EdaiF/15drnmPHlKjxydkt7HHvUOad8RQDqgdj+1NZHO0v5CfSqXKy+KSCL1wmMyElUh7c5yVnrT2Tqa5PR0tOXBTiUfSCBtQB5xyQ3hYIIpoWlJJThWD3qdElyw2u5KeSVr+rvWrE8LS7zg5xsQcUMS25yEAEqNeDDwVgAgnqKG4Kgx/8AHPhxJC1bjfenFuvEmE+t5A+RWyk9jQ9pChkrQo46VqEKW4nIKUo7edOpAaJbpzUL1qvypzay0lwcx5ex7VL4nES+Ilr8OcSHBk1U81bh5VpQRkYIpzbZC/BUM/PnbNFqxd1dFywuMs2FKQxNb8ZvGDtvmrT0ZrG1amjJXFdSl79TZO4NclPFLskPOHZO1G9M3t60XRmZDWUKbUCoZ2IqtxHU3fJ2BtXtqGaUurN7sEW4sqBDiN8dj3orSlxqMZpaHj4pHvSQHpSsT80j3ow7A+gxdB/JGo/Uhun5I1Hqtn2ikxivEVmsHpSANTQTUn4QNGzQXUn4QqEYrYPy1Go/Wgtg/LUaZ2ohQnI+s0zfHzU6dOVmmz4+amK32NVD5hU60if5D9qg6vqFTbSX5H9qZdEXYwv5/m/3oaKIX/8ANUOBrOzUuido5Q+UlWOXqT0rWdrPTNqbU3Mu8ZLg2KQvJFVDZb1fuKNlahWae1BuMY8tyjE4cUP6keYqfaZ4Z6fhxgqZF+OfI+8W6c71bGVlcgXqDWVhuiSzAujKye3NUJlrK1qWPmSdgR0qV640ZpzwyGremMoHGW9iKrtEaZZ5bTRkqegLXyYV1bz3q6LM+QXfyM8x9qYvdaJX+G9b5hZdSRzAKQfMHvQhas7GrVyZ2Iu4zSCtz0p34YVWQwKhBgU47Ums4NPnW8U0dbOTioFCQX81FIBBAzQxDR5qKQkYIzSqdB2hRtCCnemspoE4Ap02RivL5TRlk4JtBLjBHQUg41RN1QFNHintWeUw0MFM5NQjXGoUx1m3w18pB+8cB6HyqS6zuZtdideQcOL+RG/eqRmSXZD6ipRJJ/vVO5ydGiEEluZmS7zvLcWQeY5OaaFZKvlAA71s204o5wSPWlSyCeUYCj0o2WUalCgAhaj5gillczjieVJz0zSjDSiQFJKj51KdNWT4iUyWwACe9LKSSLIY3Jga22K4T3AEIVv0OKmFj4dLcUlclwqJ35cVZlis7UdpCS2jmHU4o+xEQ0Sds9qxZNQ0+DpYdGmuSt2OHsNBKijr2xTj/AcTC0+EB03xVjNtnG4/alUtA52GTVPzSNH2sSsDoRgoGGsnn8u1ayuHsd1wqCOQnyTVqhrI3SK1Wxk7gUfmmg/a40UVfuHcttvMd04HblqFzdP3WIV87C+VPcCupVxEkfSDQ6bZY7wUFtJOfSrY6prspy6GDXBygt55lZDgWkg9COtO2piQ2FgfMqrj1tw9jTQXI+G3u2BVO3e1TLROVGkoIA6KI2rXjzKXZzcuneLlnQn2bL6X7Y/ZnDnw/nRk9quM9K5g4H3E2vVkRSFpCHsNuJPka6fOCMjoaZ9ix6PDPnSkX8yj3pMUpG/Mo96keyMM3P8AJGo92qQ3H8kaj36f3q2fZUer1er1KKamgupB9zRo0G1H+BRIzbT5yxRxr6M0C09+BRto/LRIhBf4hpN1OTThSRnNaqFQWhipPzVMtJ/kv2qKOJ+apZpQfyhpkRdg7UP5qhiTRTUY/maFJ61RI1IgOgdHrjITqbSWoVNahh/OiM4rZ5I6pPnV38O9cW3W0B5so/h9+j/LMgKGMnupPmK50iSXozyHoy1tLB2KTgipvp63t6wnMyLfcDZdURfmYltn5XvRQ71OnZQpWT7XgKeZJGCKrC6I+IPwpyVOLAAG+TmrUuN1mtW5uJxL0y80pHyfxWD8zTh8z5UxNx4eWOOZNniOT5v1IW8dk+RAq+E7VCZYvhgPjfFZiP2JhPL4yYCA7jqCB3qtVJOc0Y1LdZV5ur06W4VrWdsn6QOgFDKui2ZZGG0k71uRjrWpWoDYUg444TToBs7jzpuoDNePP3Na99zQYUKtIBPSiDDWKYsEBVE2VDas03RdE3KcCkHCoGl102ezSOdjbRB4mkFb0q4Tmm7i0toU44cISCVE9hSWCiruLNx8S7IgDPIyjKh25v8AmoIyhS3NhgUT1TM+Ovcp8L50qcON/KtIDbjikjl5QBQXRr21SNmoq1Jz02zTmFbg8QCD70+aY8aOEtJ+bIyo9MUdt8JpACEK8Ze3KodBSby2MBjBtaGFBoJ5ln0qXaYt/JIQQjdJ3x0rFuhcy3RyAb7GpjpyClMQZRv51RknwbcWMLxEHCQCc96IIQDnPWvRmQkDbenHh7ZrG+WdCPCMNox60sloHrtXmUfLk0sB0wN6lDHkN7VlbGQCO9LM+oFOWwFbY6UUgWDS3gHak1tZG/Wia205zik1tZHSjQANMjh1OCgEVFdXaPhXyCtvwkhzGyiO9WG1GC2lZxntTF5nkV0HrUTcXaK5RUlTOYHo87S+peR1rlcZWAgq6EV1Rom9N37TsaehPIopCVp8iKrbi1pZFzsrk+M3zSYoK9hupPcUj9mm/SZEebZZC8oZHO1kbg56Vtx5N1HIyYtki6hSsT80j3pIUrF/MI960LsqaDdxH8majyhhOakc0c0M+1R1zfarpFQnWM141g9KQWjxoPqIZYov2NCdQfl6NkZrp/ZmjCTihGnxlkUXOwqWBI2ztWuRWpJxWe1SyCThyqpXpP8AKkVFFfVUr0mf5dVNEAP1H+ZoUKLak/M0KFUy7NCKH1BKct9ikPskpWlPyk1MOCUtz+IW+bLd5cI8VxXpUC13lVhUz3WoJ/1qbaBZ+HthT/TE5aZGU67mJiX3SLoCQ8w8yVI59xXMl4aSxLeaQAEpUQK6SsP8nouFHPaHn+6c1zZeFc8p5f8AUsn/AFq7D2wZekBXUjt50nSzvQ+9IqG9X0ZjRaaQWkg04cNNnFb9KKIJq6UgoHNLKOKSUQaDREbMEhXWiTC8Yoa3sqnbS8Y3rPljaLoBErymkHVCtfEyOtJOLyKybGX2aOHNBNYyjD01NeSAVFspHuaME1FuKLiEaSeySMrAGPOjJNRDjSckU4kKW4ANsnvUhgxihob/ADY60IszBecSsjbualMVnkbysZ8qDdGvHG7bHtqjtEJB2B6+tGYsTCuVtJKE/TjtTKEyUcqiCMjYCplYIh8NCygb1S2accLHtgtaFx0lYIOc1LIrDbKAB0pK1sBLYzgftTxwpOMEVTLk3QVIUR1yKyFpHU70wlTUMpKSrl9qGSb6yByoypXqMVWoNlrZJwtOeopUb9CKisa6kp5l4SnzzT9q8RUkfe59qZQf6B8iXsPJTtnJ/alGnFI25jimNuusJ4YDoomhDT6edtaVA9CDR2Negb0eDoJrckFNaBoA1lHcGhTGEySFZFIyMKyT1xThflTSRkHbalatA9jR3CtlbpKSDVe6Ds409xicjMApYlNFxAHQj/8AtT9/m65wT1FRLValQ9VWC7od8Hkf8BxQ/pPY02F7XyZdTDcuC10nalYx/mEe9JE1vHP8wj3rop8nKbJBNViEfao2Tk5qRTd4P7VHO5q+RUYVWD0rJrB6UgpjsaFX/wDLGivlQy//AJY1CMT08fuaL9qDaeP3dGO1QiMKrPasmsGoBia+tSnSZ/l1VFneoqUaT/LKp4k9jHUn5mhSelFdTEfEUH5thVEu2XropO72xFyZQ0Ty8qwqprpKE440thhpTqiUN4T5HrQCOjOBirb4Bw0u3t51XQJxjtViRlfJcGoD8FpZRHylqAkD0PLiuZ56snc77/710nxNUWNJS1ZGVt8ma5vntfMavwLgTNwkgUrp+9akClFpwD71osgVdRQJO4xTNw705eO1NVjJqJAsSWdtqS70qtO1InY0WgoVB3rfnIpulRzSuCaqaLUxQunzrCnTitORXlWFJVjpSOAykeDhPeohxYJVYGk5ISp0Z96lnIrOAKjHEzlGn0suJytx9JSfLHWqcySgy/BbmiDWJpTaQOQbUfiNKdewTgCh1pKUAJXjcZyO9SCElIWkjG/Wsrao6UVSoLWiMPlCvmxU5tDKfCTgAYqJ2hBLye9TSEAluqMkjZigFG1BtODSTzhXhKB+9IrWSAK8hK8Z6mq7s0JUjz0Rl1J51/OelNDZUIXnk5s0Sa5RjmSMnuaWdmwooDkh5CBgZQTvVy64K5P9g1mz8y8Jb5SNt+lKq0tKXkIdRjqkgUtH1nY2HSllSniDuT8uP70SXrW0IZQZDbjCFfQSoLz6nHSrsb9sz5a9MjT0YtMbpLLjailWO+KfaZS846lQU5gq232p+uVEuBW6ytLiHDty75I86XtrDUdYKFcu+R71ZvjIVQl2HYjanUjuU7VsGT4h+Wl7S420CSQc9afcrYyvIOaqlBMvTaByYwVuBmmkuNyq3FFWnkIf5dgKHaguDMdBV1xVcsQPkaBMmOMEiohryIH7QslOfBcQ4B5kHNEZWq4rSyHk8oPbvTWRdINxgOlt5CudKgR3G1VrG4sWWRSXJPLbIEq2xpIGA80lYH7U6jn79HvQXS7gTp2A2Dnw2Qn+1FY7g8dHvW6K5OTIlEreB+1RxXWpBIOYH7VH1bn96vkVWamsHpWT1xWKSwGPKhl//LGimKGX4fyxqEENO/hn3oz2oNpz8M+9Ge1QiPHrXjWTWKgGJO/UKk2lD/LrqNOjepJpT8BYp4k9g/U6v5ig3NtRXVasSaA+LVMlyXJh25cDrrFPNbrk1KT/AJk8pqZcLdGz9OFfxyBzr6qHarAYfCiCDn1p4k8w3OfejdFFEI4xOculS2N+ZYqhJ5HMr0q/uLFtmS7KlcVlTyWzzLSnriufbmFBxQwRv0PY1pwNUVZnyCZJG/vTR1W+BTp5tw5A65puqM6T2q+zPY2XnuaTJHnToxHD2rKYKj2qWQYLUOlNXD821GhbVd01j+GnOSig2MkwQ2nJp42iiLdvH9OKdIgDHQUhYkwSlsY6VkMlawlKSSegAo0mCkD6RRCzW4LdddCdmUcwx5+VU5snxwci/T4nlyKBCjcpUGcW12cPNg4HzYOKPSLNYtUW/kWxyKxug7FJqTSLXGWttDgSXlbk4oJrO3rs5jzYnMltJ+ZSf1H1riObly+z6mOOEIqMUVfrDh5Ksy/jYbpfh8w+UjBR/wA0LiNLQ4QsEdhmrvZmN3KxrbfAPOnBB7VWeobcltbaknlxnNOpspyY1YrY85R5jrUrjufJ3qM2FshKSaPBZTy4NJJ2XQXATjkq6isypjcVA52nST3SnNb24EoB70Rail5PzEA+RoqyVZFrheJTjam7bGcCyMc6k/T+1Ao9gnz7q05fXZX8P5gVFpJUr/6qzBFSwAppnxCOqQNzTmO8wtHMgpSsdUGrIcCSjuAmqNIaRkaCuK9PlapqGT4Yed+8PntXOM1S4nwbdneuDctDYElDqypLjmegT2rrBpyC4Ch+I0c7FSRhWKhl707ak3QXSEywXUOBeSNlEHbatyypRowPSycrRCNIXSbGmMpdYcj+IgB5sHHIr2qx7fMLrg3qMRLVNe1Yuc8pLsaUol7lH0K7VMrfZS0skEhP6c1kl/RvxraqYZgrVt3og66pCME4yNs0NgqLTgSd8dadagfSYzYSAMDrR3UM0hqZhbVzjcigd3fdlKV8w9qb3CfyAjBOfLtQg3lSnuSMwqQ4PPYUqk2xJpVyMp1gcknnUkrA6JB3oY7ZrpFWpaY3KjGCAe3nR9OopcFYEyPHQ2R8yebcfvTiJqm03ZRjx5CQ/uC2SN/SrJOSVmPbCXFj3h1chIsq4q8pfjunmBP6T0qVxnPv0b/qqvtKIXH1LIaa2ZKSVA9fSppEWTIb371pwyUo2c7NBwlRPXN7eD6UAV9RHrRxB5rcPagagfEPvVsik1/UaxW3esCkIYodfR/KmidDb6P5VVEg104Puz70a7UG079B96NYqATPHrWDWe9eqEYk79QqR6V/BXUcdG9SHSv4a6aJATrI4fzUcS56VJNapy/t5VF8EUt8j1ZaWiNasXBpOXd89DVkwJbb6UqQoHNccWq5SYEhL7LqgUnpmrs4ba2EzlbfeCVDbc0KK0y7NlDzBGCKrPiXw8YnIdulpa8OQkcy209Few86sCFIDrSVJVkEdaeHdINKm4MMkmcnu27DygtJSobEEYxWnwSQSMdKurifo9Lza7xbmQHBu82B19aqhwAHGOnnWpZVQnxoGfBjyrZMNI7U+wMdK1NB5URYhsWAO1aKjjyp4enStFA0jyjLGNfhwKyGgKccprwQc9DSfKP8YiGhT6yOJYfe5iOQpyvPdNJBs+RrzLZTIWk9HWi3+/Ws2qncDZoYqOZDm0L+NmvvkfKk4FK6ncbVZZDC2Q6S3lIPYim2jFpbizlL6oPfypaW2XmvCKylT2QCemKw9nbfaKy09fm5MaXH2bcYXgikr82qQylQA65Jp41pVMa7OtR8uF1eVKpzc46EoLQHT5f3oBkrBEFsttjYU7bWVKGO1ZbaCWiD2Fb29oc2T3O1AiVBy1KBSNsGjbZykGg0QJbAx1ovDXzjGKsiRD5gZIydu9bPMMLUFFIKvMVlhhR9fSnzUJwpzykZOM1Yotit0MDFCxgKIFJqtiHlYUrIPWiS2HUKxg796RU26jbOM0654ZEzWLZmo2VISnJ6nNJyXAyFDAJHT0pwvx/BwHG+b1NC3lbHmPWpOVKgKLbs1S5vzk9etaXOQXWEN9qTJxsN81u61zoBI2xWduy1x4AE+K682tbSUKUlPyhXTNIWCIGJSP4rGMltzcspWADRlCAFltYynpvXjD5E5QAsA5wBuP3q7HNIpnj3KmRTjVHeutjTC07aktM5y42UnP8AeqNt9uutouDClIfYIWFBR966ackLQ3yO8wRnqetRnVlrFyhlTDbTq0qCvI02TNaqjLHSRi7Q/wBFIddaXLcGCtIBxUoiJIkoPrQ7RUfltOCnCs4Io+yz982cfqq7EqSOfqeZslzP/po9qCr/ABD70cQMW7HpQNf4h961SMlGterxr1IQ9Q+9/lFUQofe/wAoqiT0NNP/AE0aFBdP/TRqiKjNYHSs1gUAibtSDSv0LqPu0f0r0XTInsaaub5nRgdqi7jCs+VTLUqcuA0AcaBOTVUi6KKqp5aZzsGUh5tRHKckedN3o8iOrlfjutn/ADIIrw9KYz0dK8M9UNXKC0FO/NjBBqyGFhaNq5G0JfHbRdG1cx8Iq3Ga6d0tdmp8Jt1KgQpIqS5QyYeUlLiFIWMpIwRVK8SdL/wm7GRHSTFkHmTj9B8quxOMdaFattSLvZn4pH3nLzNn1qsdI58+GNZ+E9KLvR1MrU0tOFJJBB86S5aI1A74UVqqKmiXLWik0KCMExgK3DA9KdcvnWcAUAjbwR6UlLaKWvFbxztnmT7/AP8AKfYFZ5QaEoqSpjRk4tNEbhyE2nUEhl0csOc3zIWegPlTqbNUq2vQlRyXmkc8Z1J6+hpW6RWltfDPJygnLR/oNNbTGW1LSpxXMjcKBNYZRcXR3ceRThuRFbFqKV/iZuO+z4JWnkWlY/1Fa3JYM589fnJqR6ptsNbzc9DY+IbHyr7ioitfzkk5JO586VlnZsRsU+dLQ21JxttWjI51DFFoLO3TY0KCIPrUFIA2ota3QlQBOaYzGhzg4reM4EKplwAlkZ4AhWQcdqNRZjaGUpXjlyVdahKJOE5zWHZ6g3hPTer4SoSSsktzvDAVtgJHSo3MvD75VlXhtg7GmTDa5jpC1KSgeXenN3t6XrU6ywcOBBKD/mHSmuwwRumQtTYw4VDzrUPOH6kneovpS/oKPg5wKHmyUuJJwQR1qaMzLe4ArmT0/qpGrLqSQ1jBa3MFJFGo8NS0YOelMTOgsq5kOJVjrg5ora7uxkqUkKTjAFKoCyYKuEPwlZxgjrSUULWklOdvKn98lIUhSspG/Qmg9rmliSeb5m1f2FSuRb4HpSkj5wkj1FNpMdkJKw2nmx+nvRd1KHWg4jAHkKYyEhSCdubpTSVCM004U+G7HBGUHP8Aei6E4WjfvQWxoIuruD8vIMijoGFJ96vxO0jjauO3IySt/kP2oE7+Ifej7X/p49qAL+o+9a30YjXFexWcV7FKQwaH3kfyq6I96ZXkfyq6hPQw0/0PvRrvQXT3f3o53qCoxisAVtisCoESdo/pP9dAnaO6W6rpkQ21GMuCgik+lHtR/UKBKO9VSL49E4uNutklsokRWnM9ymovduH1ilNlxpKoyj05dxUmWorIJJFPGzzMEA71CmimLtoK7W9ReiKTKaTvt9X9qsDhXfEMFFvkLLL4x8jmxo+jCkL5uooZcbVCmgF1vlX1DiNlJPnRBRa8V1LjYUDmnQIIqtNP36dZPDjXPmlQvpTIHVHvVixHWpDCH2HEuNLGUqB60jHRVPEOEId/WpIwh75xjzqMqqzOKkRK7axNCd2lEH96rNZopjI0rU1ua0NQc1rFZzvWD1oEMisjGa1rIqEPPNIdbKFjb/ahD7UqM6fu/GaJ2UnqPejIFYNLKCl2WY80sb4AM5tl2KtwO4KRkpUagL5+9WB2VVg6rYSuzvOJThaBkEbVW63OdWTWPNDY+DrabN8sboI23BOO9SS3pBbG3SozbVfOKk9vUOUDzqtGg0lJBJVjamiUAr6UXdbBQQKHBKkuHy8qZoBqUKWvwkHJpGW6GXhGaSVuDdWOgp5GTyvOLR+IEEjPnTW3coZckvKCVrJKyexq2CsEmPozqW2wMHp2pT4rm2zihTawt5XKrmz3Bpy2wUDKlDftmraFTGN6sdtuTniLQWHTsp1vqr1oO5oyOolKLpLSD0ws4qXBhCh8yk/3rZtltKsJ7dqKiM2ytLxo+4WllU6JcpJQjfnKyrHuKM6c1OUwWxKeQp9Gygg5BqZzX2kMFhbJ8JzYgjY1GLhYLShXjxY4bUd8g7E0kkkFc9ke1tr5yCW2IkRx4qPzKI+X+9SHStxeukNLymS0OXJz0oZ4KHAUyWGlJT2KaMQXm20obQkISE7AVXfsj4D0Sc4n7oml1yQQonH/AN0AD4DuQc1u9M5WzhW/XHrRbsVNWSPTnzypbmBjlQARRvG6fehumGVtWpC3Mczp5/2PSince9aIKkkcTUy3TbJGyP8Ay8e1AV/Ufej8fe3j2oE4PmV71qfRkE69WcV7FABimd4/JqNPcUzu4/lFCpRLBun+p96OGglg+tVHDUAYNerNYoBE3KOaVOVqHpQRyjWlD94umQPY51GPnFAVAZo/qHddAV9TVUjQiZMq+XFO4/09aFx3DTtl3lzUKTLhwpWO9ap374NalRyTXkEZzUILpQlXyKxjoQe9ObHcHrFNwFKVb1n5m+vJ6imqTkg0rzn6SAc1Ako1sG5uk5DjSgpBAWk1Tx3FWTDkf+R3C3OElIbKm/T0qtc0BkYNamvE1qTSj2ePWsGvV6iE8K2rFeFEhtmsGvV6gyA/UCeazSx/kqphnnI8quG5NeLAfb/qQapx5XI4QPMisuo9HT8e0lIfQnuVQqS258FIqGsOkK3NHLdI2AzWc6BK21cwpq+hPietJRZBVjfanDoB+bIp1QBOMAJQCjsdqY3i3qLTrKSrByoAd6flACkuD9Jp+0gPKDvl2qyHAkilkXnUIeS3FikIW6WwDscg1IrfC1s/DdluwXiGF8riR1/bzqVamskvCJtqU22408HlNFAw4R2z2pzYNSajf+Jht26Iy7Md+VTj5AR55q9Gec5x6iBhatTxoaJz9qkFheCFIPOd/QU6S/MhPtNy4z7Sl7pC0lORVmRdRXEMotbVpWtUdaPHKiAlaB15D3orcrpYrhLiJkxcL5TyKdRskeXvTrgVaiS/lEqx27M/DBTzo5UHZtQzmgLs95wuLQhstEkAcvSrZv8AbNHznWWypjKSclG2SfOgyuH1heRIMeepHhYKkoXkj9qkqY8dXBPlFXvTEA4eA5R36VslxPOC2QodQR/tUG4lT5umdaO2WMoTGwObc7pz/wB6l+hGJMm2okSkHKt0g9qocSx5VLoLx0uKVz9sV5IccmNtp3ysDHnvvRRxtEeICpOCroO9baWi+LemFKAUlJJJHbapGPIk51FsnKW0NpDaAAlIwkDsKzjce9ZxXsbj3rRRxJdEijfkB7UFdGHFD1ozF3gj2oQ8PvVe9XvpFQiRWK3IrUioAxTO6j+UVTzFNboP5NdB2BguwfiKFHTQOwfiKPrR00CIwelYxWa9UCJuUY0sfvV0Hcoxpb8ZdMiDu/n5gaBOdc0d1BsRQFZ3qqRfEkqBilkE4pNFKCoUiiN070onHTrSaKVTnBGOtQgogZHlitx0960QMbHpWwO+1QJie6WYLridvkKTUGJGalOqpBZhJjJI51bmopUHRg9awM1nBr2DShMV6s4PlXgD5UQ2a5ras8pNZDavWoSzGa8kZNbhpR86VbaPlUqyWJrbyw5n+hX+1UfcRuVDso/71e0xSWIL7q9kpbVk/tVGyEhWQd9z/vWXUro6Wg6l/wChi258w3ojCfxkFVBHvEaWSe1bRZgz83Ws8UdEmUKXhIGaLtSAtkDvUJiTBkDJo1AmYWBnY01EskkRXiAoPeiMFPIrlPSgcN/w3Ac5Bo42rOFjpirExR8pAU1hIyrsaEXa1JeCi2eQqG5BonHcBTjvWeTPqB0p1IlL2RblkQwEpDwwMD5zkUWtlzkhhD3xKVhndLah0p68wvBUEZz6UKm5ZJ/l/q6kd6uiM9j4DUS/srin4iEl1JXzL5E71Etcz2lMLk6ajuWu9k7SCvKFJHYjzpVEptI5GkuNk5zvtQuZb5LzvMHAEZzUlKhPt8bIdpXS8yTcXLhf5Ym3B5fM6ojNWfFisRmUIACUIT2ofZoIjcysjJ704uD/AIbKhnAx51RKViuMY8IbT3viZI5fpTUh0dGw07KwQknkSPMeYqK2uPInzG4jG7jpxzdeUeZ9KtCJBRGitRmh8jaeUf8AercUG+TBq8iS2oRxXu4p14B8q8WfMVeos5zYVh/kv2oU7+Kr3orHGImPShTg+9V71ZJUVmhFakVua0VQslGtNrnvEXTmm9x/KL9qjAwTYPrV70eIoBY/xVe9SDtQAjXtWMda2r3nUCJOUX0wPvle1CXKL6YP3yvamRB7qBOQDQBSD5VJbwnmoQpnbtSuNlsXQXRSqe1Io3PQ/wBqcNpWdktq/tSFZukVuDistRpKzs2cedPGba4cc5270aINEFa1YAyRSy1IiNl135l42TTxTSI6CEUGuKuZeVGmUbIBJ6nZclTrh3J29Kb/AAtEFlsKJpNbzaT1qxY0HcMjGrwjHypwp9vrkVr8QnsoVNiBuExF2rwjUoZSQPqFafFp/qFTYibjZMcCt0sD0pIS05+oVt8YkfqFDaibhwlgelYU2B2psu4oT+oVWnHPXxsNg/h0B0C4T0lCSDu2jufQ+VSkgqVshvEriXKvGu4+m7HL5bS04UvrR/76h139KUWQUAk7HofKqVtchyLd487IJbd5nCds56mrqgluVGQpKgW3E8wI8q5+pi07Z2dDKO3aMpzBcSSjc0FdBbVtsR2qUOsuNfIoFOOh8xQq5ROYFaUkKqhG5jKJMCVAE4oxHljY83tUWeBbUcjBFKRpSknBVt2pgE/hzuZofNkipJabmhbYQpWTVXxLgptQyrajMG4+GpK84yetFAstBg5+bzojE5VdSB71E7HdUvIQlTgo+1Na7KBp0gEiZbQW8YBppPt7ZysoBzSLVyQhH1Cs/wASS4rCljFW7lQtMBSrYyFFSU79x2pgYqQep9qPTXUqKik5FDJDiQmqJyLV0DXF8hISQcbkDtQm5SlLWG05JVjAAySe1Ork+EpUSScdABv7Cj2jdPhpbd2uKcvHdhojZIPcimxY77MmozqH+hnQ9jNrgmTL5TNkDKsfoT2H/NSPamZfOeu9YL9b4tJUjjybk7Y8UoeVJuqHLTRT9JuPfLR3IWg5HVmPj0oY6MOq96ewFc0bPpTJ78U+9GTsRmh61oqlK1VSEs0HWkLn+UV7U4pvcN4yvamAwNY/xVe9SHsKj9j/AB1e9SDsKADHasedZ7VgDrQCaO9qKaZ2kK9qFu9qK6Y/Mq9qeILCV+cDQCj0oGqajOyqV1vJLLad6hS7iebqaVzSZYlZcinUpVgNo/tTmM4VKGyf2FMn/rzTuH2NNSAwo302rR94JHrW0XKl4pjcyULOKVgGtylJSMjrUXudyAzk08u7ygDioZeXXVKIBOTRTAx3Iu2FHembl2JNBXGXlHPMqlGIriuuaZSEdj9y5q7EU2eu5QM81eVblcpOCaGT4CuUggimsSxZ2/nOAut27yVj6qjEiGUL6mn9ujjAO5oNktkiauBUOprK7godzWsKICAcdqWchE7BJPsKSxgTcruI7Dr7qylptBWs+QG5rm3Weolal1I/dFBSWlYQ0lR/SOh9Cas7j7cXINvYsjAeC5H3jxSk/R2GR61Se3OD67gdqJZjVcsdOICm8KPy/wC1WDwwvCXGza5Kx4jQ+7Kj1HlVfA5OCNq3jSnYUluQyrCkb5HXFDNj3xNODP8AHk/o6KQw1Nillwjp8qh1BoRdIEiMPvEKcb6cye1NNIXj4qKypSvqSCKmqHmnkcih8pGOXzrlSW10z6CLUlaK1uENt5J5cE+nUUAmQpDBPhpKgKtK7afadJdjYQrqQO9RiTGW04Uvt8u+NxRI4kORJIQQcgjqDTticsAAnI96KXGzsvpKm8IWenlUelRZURwhScpHcUUKyR2q8rjvYCjy+9SuHfkqSCHB/eqsaloSrlWcH1ohFloB2UofvTCloovZUjZX+tLsXEqIIc3771XCJa0t4S5/rWP4vIaP1fL55ok3FrG6p5MFQz6U2l3BJCleIkJAyST0qvYl4mSFBthlxwk/UOgoVxKu8q2acWA7h9xXKOU+dSMU3TEyTcI2WboK8We7andjIfS/JjJ5gk9Af+9WRzknJrnDgdYb/Bulr1Q4gfw1x0tuqz8wBH1K9M10f02xWvJDZSOJ8nyNswVmvc2a9XjVYTxNarHy1nvXldKiIGrZ+TFNHh96fenls/KgU0eH3qver74KWaVoa2NamoKYxSE4fyy/al6Rnfll+1MH0BbH+YX71IO1R6y7SVe9SHtQFNa951msCgETd7UV0wcSVe1C3BRTTePij7U0ewMZcREkspIqA+GSrerH14kFgelQQtgr6VTkSsuiXK/9VO4XQU1f+qnMKtAjC8BP3hplfE4VT+3/AIhpre05OaRgIddUkg7VGZscrczjvUtuScg+9Bls5VSgaA6YnpSzUYDtRHwVYVyIKilJUQB2odDm/GR5Ac8ayFJ5W5M5ASjPYgZ3FGCbfBGkLLjjk6E+1C7kwENnmHLnuRiiXDS4acv8eRbr3dYUy8MOFCxHl8nijsoAdKE8TODT92m/FaV1DcIzZbKlx1PlwFQ8j2FaFjfspclZDb3MhMErcmRkBPUFwZohw+RD1OXv4ddoQLGy0uLCVf2NI8JuCVyl/GS9YBceKtRbDDjfO48B+oE/SPWrz05oLR9jihm16fjs4T1UkKcI8yrqab417YrmkQW22t6NdUMXd6HDgkZS8qSkFfsKhHH6Hq2B4EjTd4iWezBBL0oyUqdPqE9TRb7WlnskbRsSQl/wbi28FRkpXhRSfq2rl+4zZ0tgiVKffCRhIdcKsHtim+KKQ0ZNk3v+u22tDRLPBuqb1c3VLMqa+yQsIIxkE+fTFVSAAsADIT05vLtR6+pZDdqSw14ShbUIfBH1O8xyf7UDfR1C+gIx71XJfouiyWa402xph62xUXQTnpUYSHkp/wDZJ6J/tUfdSOUDHbBonq27s32+Knx2/BR4TaAPPlSAaHk5670yXAH2FdJagdtUhEZ5fNHJ2B/TVw2G5NSGkqbdO/TyNUAtPzYAO3XPYefrUz4cXBxctMBc4xl9GCsZCz5Vi1Onv8kdPRava9ki8mH1FISR1FNrjGZlNlKkDPZVBIE6ZCWoTI61ZO7iDzDHt2oyxLYkpBaWleewPSsB21XRHpVskME4HiI9KZGG27lDuAT2NS94KbOQQT601dbiuHLzKQf6hRFaIjL0g0+grDf9u1Ru5aWkx1ktLWT2FWmh5iO2UolkJ7JKc/60LfWl5xSslQ9qnJXRWBtdxCgEOK9RRS02B91wLlOq5B2qWOMISrISN/SlEpCUjY9O1LbBRpHbZhxShlIQMbnG9U7xZupm3NqIhXyNbqHrVm6nuIt8Fa+YFYScb7VREpx+4XR19eVKWvr6VowRt2YdZkqNFocMOIUmzWxVmubaJlvWpKmwoHLJB7Hyq+onEXR8vkUm7BClgHlUgjH71yZEBSBynlA86JRVxkPsrlSDylxKVpx+kneujsWXs41uHKOwotwgSkpMafFd5hlKUugqP7U6UlQ3UCPcVFNGcLuGsxiNOhOTn18iVqDMxScEjzFSTWw0/oWyty0RrhylQSpS5BeIHlg/70J6OSVpkWo/aFMVnG1NLNcYF6tybha5KH2ducJPzNHyUO1O+lZGnF0zQmmrQbte8cU0f2dV706tJ/l6ayPxVDzq70VPsSJrFZI2rGKgp7FIzR/LL9qXHSkZn5ZftRCAbPtLUPWpH2FRy0fnFe9SPtQFRg9TWBWT9VYqBNHOlE9Ofm/2oY50onpr84aaPYGY1snLNQ0oGelTfWoyxmoXvzVVPsuj0Wu/9VOoY6U2f+o04hZOABn2q8Rhq3j56bXutTc4FuyqfMYjYGSHFgED2qIXvibowNSF/wAajks9AFZ5vakaslDi4jGfWgs2XGhvMJluhgPKKQpQ2TgZOfLbzqH33jJp5tC1QZSGn0bodcR4qSfLlHQ+tUzxF4o3XUzD0COpyNAfP3xJy7I/6j5elWx07atlbyJOg/xH4yXd69SLbpGWYtqRlHi8o53z3J8hVYuybjd5aUzbpJW46rHO88rlBPpnGKHchOOVAxnHKTkmrP4a8MbTqNKXb9q6DaUuYDccKBcJPYq7VpilFcCOyubpDumm7wqI+VR5KBzJU059SfPmHauxfsyx5rnD6FNnzX1BbilspWScepJ3xVDcbeEM3Q1qZnM3RNxgpPKFKbPM2D03/UKvX7OmrLfctB2+3RnEGVCbDL7Wdxj9XtTSVorm+CQca9eQND6Zemrw7cX0lENhR/V5/wDTUH0vxpsbfDD+K3i4oduzKTzRtwpS+w9q1+0roG+6xixLpaEtvKiJUlTOfmIz2rku6wJcCYqFOadjPoPzNOgg/wBu9BRoEUmSXUuqLxxA1cmRdJAL0l3kbbJPIyknYCva10Rd9MTQzIZVJic6AiU18yFZ3I270M0hcm7Deo1zch/GeCrn8FfQkedTDWPE5q5QobFrbVDebkF96ORloEgjA/vTNcFiVED1NLbmXl91kYjpwhlJ6hOO/rQiSjcLznGxzS4C1vKUsgqUorUTtuaw6nmTtvnvVTQ6EIwHh4xzb537U4GAknbA7+nnTVkKDpSN/Sidnt8i5zxEjEApBU45y/KhHmfL/vSJ/sdRbdI1tjUKRdose4PLaiqdT47iOqG+5qS6k05a03ebM0NdRdbXFSleQoB1rz277+VQ3U14jNwnLJbGgWgv76WRhbpH9PkPSiHBe8Wmw60jXC8xi7HSORPJ+hR6KxQtN0Fxkn+i2eH2pm7zCEaXtNZwFIWOXnT5gGpV/DIb7h8IuMODfnb6U+vLGkbzbkTPGi2+6trAjyfD8MuE/pX5g01cjTrXJTHmNKbdI5k+Sx6elYdVp9jtdHb0eqU47X2hN6Lc2BgBEpoDPMOp9KGvyDgh9h1o+RG1SONMIxgkDyHanS32lDlcbbcB8xWRI3dkFIaWSVlYHkBWW1NJBDSF/uKmLiYf6WUf2ps6IwPytJz5YqJi1ZGmoz7p/CJHnW0mOplBWtYQkDfH/ejEua1GaUoYAA7VWWvNWJKFxYxPMdiaiTkxJtQ5ZFeJl+MmUIMMjlOyiO9Q6MliMtDalgqV0x1ohbYTky4tI5wXX3QhJPYk0nxHtsS0ancgRFklpCfGV/n74rfix7I2cTUZvklQry8o23z0IrVz7xPzYPL1FNLVNElAZdPK4kYSf6qeFtaiUDbOxq+Lvoykq0bq7WURDkLT7r7Y5OZakDOEj1O1I3LUN7uzpVc7lIkqzuFrOPbFaMXhqy2VdlhTTJXIZIcU2nk8PPYk9aecNNNytWakiWiLsXVYUs/oT3Ua0RfoqaS5La+yrAm3DVMlSS4i2tskSR2JI+X3NWdKecY1XN085HX4zKfFaWkZS635j2qdaF0nbdIaaTarWEI2BW9y5U4e5rnriRxUlQ+KqJGnGEuO20Kjc2M+OCfmGPehkxLIV4skosum1AiPuCPcU2k/j1ANHcdLNdG5UTUcX+GTHlKKJCd0BWNhjsM0TY13ptFrQudqCG/cASVhpPKlY7YHnVDwySLvlTfJKDWD0pnbLtbLmhKoE6PIJTzciHAVD3FPPSqmqLDw6UjL3jrHpSwFJSh9yr2ogbANo/Oq96kR6VHrV+fX71Ie1BgR49ax3rJrAoBNHKJac/NUOcolpv8ANU0ewMV1iP5cVDgneprrAfywqHgCqp9l0R9xZ4qWDRCVxlqMy6kfJFbOeX1Wewrnq/ccNc3h9wRbmmFGXkeEykZSP+rrUAuUmRcpb0ua65JlOHK3HDlSj60NW0pv50ZG+6R0xWuONeymU3fAbmXy7y3C5Nu898rB2cfUrf8AftU40da9A6hswhyLpJgX1DZK1uJ+5J7DPnVbwcyHE8pA5iEnParG1TwxuFg0cm9KdS/JJDv3CwQWz54q6CpFc5c8kMu0J+1zlxn1IWASAtvdK8dCDTbOVAlXSkytSmkq51FPYE5xWEKJOe1SuSWLdTnP715pwtqKkqII753rRS+VPkPKtG1J5xuQaNk4OmuEd4ia+4Y3XRl7kl+bFZUWlPrytScfLjPrXOzFwvGmLs+iDOfhy4zhbUUKI5SDvzDvXSn2atAWj/CaNVOxPjLoo/coKikNJzsT570cmcPtCKnXfUOoNKsMSGVKfkKKyQ6e6hTxdlblTKFsfGjiNCbDwuCpDKeniMjlPrmpE3xa0vqvlY4h6UaeOcfGxEAPA+ZxVccS9Tpvl6cTa4jVttDJKY0ZkYBH9R9aiaXCDhO6f1GgOuTqa3cHuHGrbb/ENNXR1La9yUq5lIP+Ydqgmi+Hdssmv9QWvVLTM9hEUojcznICCc82ex9ajnBfUd90vfm7pFWtFpC0pmc5w2pJ/wC9D+MGqDqfVsm4x3nSwVYRjKcDsPao2TbRtxM0vpu0rdmWG/xHz4xSu2pXzKYHor9QqDKyAcb+lLNxpKwVIYcURupYTn/WkUlhx0Nl0JyoBWO1Ixo8cmGWluOENJ3NTOClUaz/AAEdHgpdIU+sbKWfInuPSnd30m5ppcQOqQ8iWyHWXkD5VpPlWsdKiU82d9t+lcfXamSlsR6P9MeDxPGtTk5sgutbQGVolMNnKslxOMAn0p3wbmxIuq0fFNxHFuNqDXxP4ZXjYHP+nrVgx4iipDhYbd5FBSUuDKT6Gnd60FpLVkdblpUixakZ+ZUTm+6fIGcg9qu0M3NU+zlfU/jHpM3yxX4yIXr3UUW6R0t8kqNcEOlLkU7NoI/UFdzVqae4t2rVmnLVp28wFx71DKW25yDzBxsDGFVz1qCJdoF1VCvTC48wf1dCPQ0pZ5rsGdGktYLrawtIPfBrVki2qZ8xilslwdTIYbI5krThXYH/AFrKmARtn+9NbBcLZdra1OZeQQ4gFSs4IPcYooI/MgFtzKT09a5UltZ9DCSkk0MjHUlOytvem03wY7RddXgY86KKjpQnmLmQNv3qteI13cUsW6EHnncbpaQVH/SgouT4JOSjywHrjVScOR46u+Mg1WdxkuEF1SiSrqSadTQ6l5wyErQrm6ODlJ/vTGYgPslI2Gflx09q6GHBStnD1Wr3OkN4kuW2+240rPhLCwoDoRuKT1E6/NcMuQrmfcJWsnzNFSkBhIDaEkbEA963tNjk32X8BGCS6pJWMqA6etaZJuNGBPkh6FFKwpskKFSizSUzEoQ4vkWCAT6UIdtjqW1L5c8qygkeYNaW9So8lKznAOTWPHkUZUbZaaaSbXZLLPpa/Xeepm3Wp99ZWQkkYTjsc10D9mLRt409rqWb9BciuoiBSCpOygTignA5bet2BabnqqfAmMlKYyGAhKVI/wByRXRGk493sJZZv0gzjHe+GExwbraxlJP77V04pVZzMjdtMjH2hOIn+DLALdAWRc5SSnI/QjzFcv6Bv2nrPqU3zU8d64LcWS22hWDk/qNG/tGXeRcOJ1wDrylBhXhIHUbeVVbMQcKODz5/dVRNjQjwWxre3s6ou3i6T029zuDxA63uH0eYHQGq9vVtmW2SWLjDdiPJzyocTggV09wMZas/AZN8luJZcBJSruEK+UY/eg3H696KVpiBp+ey/MuwjJdblNgBSMjbmPfNFpgUkznK33eXAlByHLejLTjBbVyk++KtfTfGe8wYimrtGauISkeEsHlIHrjrVMOtFDvOjKt8Enyp5DUU4SFEHz7+1VtJ9j1+jp7RnFXTeoFIjPufw6YrYId2Qs+ST3qcycFgkYII6iuMGGXZEtDMcEuuKCUpBxk+h7VdGkpPEPSymYFwS3dIL6R4LSnklSM/pBzsfeq5Y16Du/ZY9s/Pr/6qkY+ke1QTT+oYT2oXrVMSq33Ns5XFfICt/I9DU7H0j2qhpp8jLk9WtbVrQQxq59NEdOfnBQ5z6aI6cP8AOimXYB7rLaJULbOam2sRmGKhSRg1VPsuichNkY3O/T3rVZwCCNj6VsvChykYPatQlR/at6MjdCKEhLhKCOZf1nO2ParDg8V7pbtFjT6LVFdCUlPir3JQeoP7VAeVHWsBAWSjvjO9OgPkUhPtyULW3gcyuYJx9I8qyolOcVJuEvD6drSbc4VvfWiVGbDqGwBhY70H1VZLhYLq9a7mypl9o/NnvQ7I2gcHSTg+VapUSo9SB5HBpJAWt0ABSlE/LgZpVDakk5AQSd89c1EFtWWtB4s3m0cNo+lbPIEd0rPjvpHzcnkPI0T4Z8R9QsMT2b225e7NyAS0uHLiW1fqSfSobwk0XJ1tq6NZ2QoMqVzurSNkpHXNdFcQ7dabfEToLRllH8dXGCPG8P7ooI+bnV5ntTxkrEnRV3EXhBFVYRrHREky7Y8jxCyocykJPX+1C+EPBS86ulJlXBl+BbAoAl1HKpe++M1cXCPSOpLDDi6P1C8lMVwmSpptWSUA/T6CrWtF3gu6ikWCGpKfgmEuOIz9KicY/tQkxd1HJ32i2bVadQQtHWVKWoEBIKwg7uKPdVW/qPSbTWlrONO6dsypLsZtcqdcAEsto5Rkb96oPjU2+jifeFyG8LMoqR/052rp3Xlog3zg5aVXGa8xbIrbT8zwT8ymwgZHrvRuqI7aAt+0VakcMJbsKLC+IVHUtS4hC2wrG/LjrXGimC08pHIEkKIII6nzrtjgVqK2alsk2xWfS0m12aOChl9xZUHe3fvVITeFMuRxpc0+8hSIjrnjhYGwRnJpm0LBuiH2S9aju9oiWWRGclw4astu+GVKbHkV/wBNHY8JKTzFJ32IPY10JrnTFtsHCO7R9NRGUuNMcqltDJUc+dc+aMmfHQCy6eZ9g4UD1x61yfIYU1vXZ6T9F+UTvS5H/aCkRvGM4GO/cUxVZpg1bbpttYceC3Al9pscx3OOY+lG0MlO+AKI2eU/brgxPir5XWVc23cdwf2rBgyuGRNH2fl9HHXaWUGufQZ4q8LI2oLI8ytkrmx0FbLyTlSwBkCq803wktr2mym7FxMoAr8bn5AnHaukJ2rbJBsSL69IZYiqbylGQST3T57VzfqjXcnVqEaN00wlhMqUtRkqVha+Y/T6CvpFKE47jwzJDLhyOE10H+HWmbLarpJYbdXNRHBWpIkZQUgefnTC9a2m/CXGfo9ptMOC6EyYstPiufMfqCu4/wBqQ0tw81bo7VEV3xVS4T/3csFR2SdsEdql+o4OmeHUhuVeGJTcGUtSEutNBfOFdUEHqnyPakeHG+WhvuckFwyqZ3FrUr4RFCIK3HSAjlZ3z0wKszhpoHiNCYc1IqXbYMh5HiBL7HiEjr+1Q+7ab0MLxatc6ZuSVW8ygiRBdxzNHPYeVdcS2YVy0pIjpd5kOxUhDjR+gKGNj50nwwj0TJq8rVMpfQkhniK7dIWp9HWeQ5CJS5c2Y4SlXt/mqJyeEC71xBkJeixrXpy34StSMNgpIzufOrvgQdKcN9JIguzkR46z4i+ZYy84epPeoXN4gaBlw5NxuN3L0dl3K4YVgvrHTPmAKtjRjbmet1h4SovEXTke1IkPqT908uNlD2OuFdz60I1rwL07KjzptjMm2yykrbLS8Jx5BPlUvsvEPh/cYiLk1c4cdbYw0jwkgsDuB7iovxN442CJaHoWnT8bNdQUIcOyGx701xoMNzkc1260KZYkRHvnUy8pBOOpoFd7MtlwuNIynrU10yVTLc4+skrceKlE9cmnEqEFEAgEE4r5TPlcc0qPYtF4rHqvHwtc0RfhpNutt1LGmW1pb0mAsSOQdSkdRXadg4hsajjR571zs7dglkMmO+oIeaexulSj61yppmy3zT2t7HqeJb3HrY/ICAUjKSAcKBq9NWaMnaS1L/iCwPWiPYLygKlt3FsFpp477bbZ86+h0r3Y02eXeWxLBqJY16Ixxe0jZY3ElEC+LDNsu6eaLPQceE56nuKC6h+zrqqMlTlukxp0dacpcCwCpJ6GrM4zWZeqODbUxyG0zNtSuZPgr50Kb7lKv6fKiX2aNXydRaNXZprgMuDhCHVbnw8bf22FaaOfvaiQu7MXWBwdjaKbhSDdoyUfcJQcPYVn5POq342mZJlWqdMs0u2PqiJbdQ+0UglI6g10pJuSNQNTWkp8O/WWTylI2Vkb/L6EbVrqy6afnw4LOvHGEruaFJjR1o5ixjqc9aaXQsJHETgBGT/atG0FK9s1JuJVjY07rCZbYriXYyVczKwcgpO9RtolS89u1U0aUxVJWg+IhRQpO4I6j2pwm7XLB5ZshSSoLI5yStQ6UgopKFJAyTSZKUq2GVDbbtUoDYa1VqyTfrvDmyHMT2GEodeRspRHQ58/WrS4W8WXVPN2nUzifCwEMyj1T6L8/eqKW2GZbq90qWNttqXaUEpwR757+tVOO7sKaO2kLStCVoUFJUMgg7EV6uceHfFi5WFuNbLmkzoCflyr62x/l8/3q/dP3q2362t3C2yUOsr2PzDKT3BHnVDi4llj5z6aIac/Oihzik4xzo/+Qp9p91tE0FTiAPVQoJhC2rhmJ0qF8vzVMtTvsLiYS+0T6LFRDmRn8RH/AMhVbLYnGq1hKsgEjsO9KoWkpyM9K1Sy8tQQy2XFE7cgyqvOoIO6VJKThQI3zXQoxWeJB7GsHOyhkgHcUq1y4wRWy2wBkDc9PWmoFotL7Ld0RaeL1vcLpbRLYXF2OApSjtVhfbS0/GP8PvzLSUOuHkdII+bFUJoKWuDrCzSkHAZmtrP+XBrov7X0pD+lrLFRyqU4kO7Dc5qNUxL5K5+z3H0fLIE5tP8AH47hdY50cyVoHam/HLSun7VPXdbde2pMqYvxHYqOjZO+B5YqDaXiautEtF2tFsnc6UFIWlkkEHrQ+cZvxbipyHQ6tRUvxAQc+1Wojds6J+xmxFVNva1o8V9MdOEDZSRzdRV7anFvs1muFyky0sh4grlBPzoA6AH0rh3QOt75oi8putlc5XCjkWlXRafaiWruJuq9ZS0pu1wUmJ4if5Vn5EqGe471U4/lYaOutLW+RKuLGoUXlm5whGLTJRnxFFRzurpUGs897TH2jLlGuTobj3pgFlaz8qsbgA+eaZ2HQmutPfBXbQV5S5b5TSHHbdNcw2gkZJGelTLUukIWt7BEa1JIixb5GTzIejOj+XOdsEU1CEB+01w3mz5Dep7SwXHEp/mWwPm9KtDhrFY1NwhYtM1CVKdjhh5Ch09DVXXDW+sOGV2aseqJTF/tC/lakDBWUHrnz9qtDTtxgxSzqCxuF2yTwPFSk/l1/wDT2FLNOkWJ8FNT/wDGMXiQ5pey3k2Gx2ZwB1YwGkoHn5k1cZn2e8/D6ksk+PdHbYnklFP1KSRurHWhH2gNMSLho6fcLOy269KW2l1KBgrBPUn0quNH6z0bwhlfwFNtlXGZICf4hISo4JP6QnvimTuIFG+ES7hjf0Rdd3zQ12zLiTCqVBUo7cqhuN+uCareHwx1ONd3eZZo6PgG31jz5x5Cr6ssOyN3yLeUwo7rc1vMGU63yrZzuUelE7jqWPauIVm0uywiOieHFur5OXcJynfvvVWRKTcTRpNXLTZo5ocUc4yG3GnVtutqQtKilSSNwfKtGwegyRUi1q6k8Q7xbn2fDkc4cR5EedM2YYKsZBHn61wJ49jaPdfGa+Os00ci9ognEq0yJlsRLjhzMfJWlKjgj+rFVdDefZlJfYcU0+2sKbWg4OR3FdPNwY7rCkOp5kqBBT/UO4rnziPYkaa1GtlhSiy6S4jPYdwPaujo8rS2s+G+rPGfl9zBcezo/hdxfsN302tvUEtEG4MteDKUofjEDZQ/2qn+P/EJvWjzNmgNJRbYCOVCh1WfP2qr1pKyFJJ389tq82kBbicb966bZ58sSjKwUpqU0CWlr5AflAJxmrC03xP1wxZnLVFvDyGmU8yUZ3OPI1FEAc3KRkYpoCqPJStolByQo+lIWSqQTuV4u92kruF4uEiW4sZBcUSBn0pgnmdVjBUCN/Snc+HMYjtSHY8hllwYbWpPyK8qV0tcGLXfIs+RGTIaYWFrZV9K/eiiUG5mhr/GsMO8oZL8eSnZtoHmQB3I7VG3k+GFqcwOQdD510TcuMNpjaNVPtUSGJcjmZVDUkBTaSMZ9a5xu8pcjx3VADxVFRAHTPrUm0oi47tWTTQfzafQs9VLJo74YV2Gx70D4dIUdMNHBxznrUkQn7xIKcg9RXyeZ3lZ7v4df+FjX9IuvgfbDddGWy3ZStDUtb60kbIAV0z61IeOmpJmno8RtVii3rTDiPDuLaBzKa9dumBvTLhFP/w9waN/btz08trdKmWBlagDVc3G4s6jkTdTaDuc9MhH3t3sEwkpeT+rlSeu2a+m0kf+aPF/PO9fk/0tHhNbGnNA3eBFdMu0zEqXbys83KhQ2QT5iq6+y5a34Gv7+0oKS2zzsBJ+nJV0q6eEEKNC0k3JhNFm3zkiS2zzbN83VPoBUQuN5t/D7Qtz1S3G5pU+W4llKU/UsEhOT5VddukcmL4G9lDavtAakjMEFr4JKn87DmB6586zoe0tat4nXjVM9hcmBEQIcJDmCFHosgf8U14avWrTOjJeudX3Jv4+98zrgB5zg7BsDv7UM01fNc67uJhaTg/4W07GPzPuM/O55cvqasb4oSqKK48aOl6Q13LivF5USUVPRludSknoPbpUO0/abhfLi3BtkcvyXM8rY2Jx5V1bxx4aT7hw6edfvf8AFJ0BXisOPpw6U43Rnyqh+C+pNL6Vvjlzv8SWuQlPLHU0clpXnSJF250QmfAlQZjkWW0tl5tRQpKhg5Han2lNOT9TX2NZrayXHX1gEjsO5q4OPOo9Oz9O2+PbYMSQ7LHxBnpSA7vuUq9aL/ZEt0cP3W5BCPiEJCGieoz1IpqBupWyruPPDr/w6u9th/F/EiXHC1KT05u4FVy2STnuOhParu+17fVXXWjcJtrlatDfKFjcqKtt6pBCVFobnJ6k1U40PF2hRpalOKGBg9c0b0tfZNmuSQ0+sNLIDjfPsR5486j4UUKwkZxVhXlrRbHCmA9CCHtRS3VeOsndkDt+9JtT4YbqiXJuK3EJWh5wpUMg8xrb+IO//lc/+Rqt9I3oRW0xJTq1NqPyKV+n09qmJUfOsc4OLouCpnrPV1w//uax8av/APKv/wCRoXzeor3N6ilCV5apz1tnx50ZSUusLC2yRkHfv6VbszTNs4g6Gf13mBYrk054chIUQ09joojsfaqYUyUqyyrbG6Vbg0QhXe5xYD1uamPNw3yPEZzso11aMbG8+E7ClLiubuDccpyFDzHpSTSsgAY28u9YktHkDrSiFDrvuRXoZS6eZIwR1B8qJH0OG1qiLTLb+tCgr/UV25pqyWvW/gXi8MtyY0NlpqO2ejiuQEmuKFKQUKB+gjGa684V6otVg+z5p2dc2ZbqJDLjbnwzSnHFHJAxjoaGRccCsmab9ptvVUbSNuYjPylNqL7DCQQygDYk+dNtc8MNIaqhpblw40WQ4eVDqTyqUfaq30FqfTmmnpUqx6E1O8qUvLsp9BLp36ZI6U907rDS0HWjl+1GdUMPZIjpntqLDST1AwO1I4yrgWx/F+zXoplCTIW8tYONl7Y865z4qaWj6S17KtkRCjEYcSoZzsM+ddVq1X/iK+KXD1JZWbJETzNssvhEiYrsg5OwzRFVm07qiJLt99i2z+JPN5XHSQt5oK6ZxuT69KEXJdjKRWszT/FzUOnYf8M1hEZtjkZBZaSgBXJj6eYUloPgRcned/Veq5pdKiPChvKIT/1E1ALNxe1Lw6vM/S/K1c7XDfW202/9SEg7YNXJwe4qT9f3SSpdtagQ47WX9slWKeTaDT7A+ruAFm+G+Kc1nOZjtDKvjVDkb9QSac8KbVw+0xNciI4nIuIdbLa4bhw0snuDTm+2ZWrJb1919dhbdLMrUIUEO8gdSn9Sv6s0I/xHwAfdetS7fGSyMNJWGlAK9c+dK7aDEtm0yWGSbLKfbkW98FMN8KyFp/oJ8xVG8b9Jt6QvF41NbwlWAwmMVI5vDKh8yt9s0Zm6fuOjW03zRc9zUej3/mft/ieI4wD+tHljyqc31hq+6INsvTb71snMDwZpaIcjlQ+Xn9vOhH8eQ9NAbgwdZ6l4duv6sksvtqTzwCEBC0Y6ZA7UL40SZKLTpbVzSPDmW+UI7ywrOBnBSfWrL4fRk6e0DCgSnkD4Jso8RJ+VQzkKB9qq7UlmZ1fcmyifK+CTclSDFbbJD3TG/QHPnTJpSsklbZHPtIPrgX6x6sYThcloF7l/WOwNNbdORMiNSmVJCHRzfKdqKfaXitSLLDlXFbkAMILMaIVhS3PfFVnwrduaIDkaTDdbgFWYzyknlz3SKwazDujuSPu/pDyvxz+2yPh9FkIkKSQOaojxX08i+6fU8wjMuN94hXdQ7ij/ADlPXcY2PnSjS+ZO+9cyORp2ei6rTR1OJwkuzmqO9yo5V5yNsn0otYbJd79KLVotkiUtYzhKenqT0q8uHfBnT991RPu12dUuK26HExEnH7n0zUm4v6gtXDbRblg03GjxLhOdcBKAMobPfzrvYJ74JniXkdK9HqZYmczXK0PWu5JgzX2/FH4gbOfD96tzQ/AWLq23Jn2/UrUhtX1BvcpPkaphYW46S6tRWslROd1VYnAzXk3RGqWXvFUYTygiQ1n5APMCrZJ+jCyXHSLzOpbtwZuEoSFKhol259xPzIdSM8oPrVM6j0xeNPXRVqu8R2JISrlJdTgK9QemKuzi/qdFi+0ZbtXNJccgGOwvxAk8qkEb7+dX7Kg6N4k6ebluNRp8Z9OUuAAqQT28waiXHIjm0chaT4Qal1NF+JtsiA6gdT4mSPanN/4C8RIjSks2n4sBOQlk5Jx71d8rgjcdMyzdNB3+VFeQrn+HdWVBXp7VaXDnUcq72h1F3jiLcIeUS2ScAED6h6GllzEMW3JUciaGtciBphqPKYWy+gqS42sfMkg9DRAs/eDsebr5etSSW8iZLnPBPKVyFnGP8xoY40CrbYmvl88UsjZ754uNaTGv6Ra2gdLSNUcHYke33iTa58d54sOtK2WebooeRqvdIWq//wDiKqJcUiJqS3ucr7raQESmDscj2qx+DU+42HSDVwSz41sddWHQDlTeD1o1Cu+k5Ot5Oo7U4zcbu+14TbKXAAnHYjzr6LSyaxpHjHn435DLX7JheVN2DSioMXlCl/cxwnoM9Biqu406O1bqax2nTtmjx27c1hx95a8AOdyc1KNZ3K7WK2jUVzt7l0uJPhw4DKCUtqPdX/NQ+6tS0wEX7irq5+3h4ZbtUNfKAk9lDvVsVTs4qQX4Y8LbJp2Iy9qO6MXaa2cIQt9KmmR25Uk4qQcU9WnRFgM2FZfi28YSpnZCFDpnFU07xB4LsLEdmxS3Gkn8UOqGT7Zqdae1vw+1PZJWn492eQh9otpjSj8ucfKATTtkUX7Ob9dcS9VaruJkT7g62nfkZaVypSPLbrUXtFpuN3nIYgxnJTzigAEDfJpXU8H+F6gmW9JIDLykpGcgDParU+yjMbjcRFRloQtL8ZSvDUOpSMg+hqDtUhK48BtcRrKJiWkvqS2FOR0KyU5HT3o19mJ2daNaT7Bc47rJeQCWlJIVzA1fF21yy3pg6jtTKp6ID3hzo6BlaE/qVjvih7kizast7Op9POsqnsrDja2E8pHmhfrjNNGzO8t8Mof7Ull+A1jLffThm5tJUhQ7kHOBVHOgIQE4+dW1dlfaVsLGr+FSL9FbHxED75odwD9QP9q4ySSuR4x3ynCB5etL2XQlweKA2MHddaoHPsnGO9LFJTkZBPdVapACcN7+tCq6GuzdHyjY4x3PaplpW5mXG+HdUC62Mj1TUHySCn+9PLdKXClNSEkDk2z6d81TkjuRbF0yx/7V7+1Jx3kSGEPN4KFpBFKftWItK+bCQrJO9KHkWNwK0AIAzWCW+bfNdcxGrqS2cp3B7Ugrl5/EQkpV0OO9OHSFoxz4HamiuZJ3/wD1pRkO47viHAGB/tXVf2a7lKtPDe3PPn4m0JeU0+nr8KsnZWPKuQ0OrYfyg/KrqT2NdafZBltXDhZd7dJSVJMogkDIxy1JNtAlGidcU5mubBcI+rNNSW5dojtAy7b35B1Wk+oo3qzULr3DZvU8XTTN6S4yl34SQrZKFDKj+1MOH2s7PcnZWk5sxv4+IS2EKx9632SM9TU2/hkcWJ21pVhpTakkjflSTnGBVMpNeirkqe9W3S0DQkPWY4bsKkyeXnjNDkUwCfqJHQipfaNH21xUHU0dotzm0hTclCuVamyPw1/1Y86lk2Iy1YFGf4QQhrDilHCMAbbGvWZ1tzT7Coi0Kb8Mcu3VPmKO9tdkVnz54rLP/iPfFZHzS1dBsNztVr/ZTvtsty74i5uFCUsF0/eYJA7Y/wC1Rb7Tekf8N8R3pMUqVCuQ8dpRG4V+of3quIMqTFLnwzymvFHKrfrVvZfF3EmXGLiHN1vfeYOOR7UwCmNHT9OOxI7VC4qJElxtptsrdV0QN8+1J+CVrCVDlGd/U1e/CvQS7Xw4vGt7g2FPGKpMRKk/h7/VQ4TJwgN9nrW160zqlFqbaemQ5RKHI43IV2wO1X1xGueobboydd7lLEVoNlLcBsZG/TKu/tUF+yZpZh56fqOU2FOhfKgkZ3zvipf9rFxxrhzytgjL6U/sajq6JaZBPs7W/UusBLk3a6SVWVtfKGOckKV1x6Cuk41vgWmCtEdpLLKEZVjbI8/eoXwIsjNl4b2pLSeVx5rxHP3qVazW6dMy0tkBSmVBOexxsarl2Rvk5xdtM3ivxjktqUoWiA5yuL7co7D1NX5d9E21zSX8DiRm2kso+4CUfSfMnzoRwE06xYtJCQrkVNmPKcfUO5ztU/lTY0Ucz76GknpzqCR+2aWcr/EsxZJ4pbovo5eu8ORaLm5bp6eVSfpPnSSU+GPMGrI4w2Vd8uD823oChBjIcXy4IWD61U0aWWwG3SVI7GuNqceyfHR7T4Dyi1+mjJ/yXZKNOXdVmuiJo5lNEFDqB3T51RPFS/Pan15Jl5VyIV4DYUeyen96t1pwHcbg9KrLiXZv4ddUXeOkpbdOVJA6KHetOiz1LazifVniFmxfc41yidcMeEj87SNwmXeClEmS1m3qWcbdN/3qvOJOiLnoO+t226PMLeUnmAZVkAnzqd6H4zyo1nlQNSFyT4UYotykDHgq7Zqpb5eLnfZzk25S3pbxJytw7gdgK6ytnl9PokGo9bKuekoOmZcUOuMHm+JKt+UdB7VJfs16we05rmNa3X1m3XBXhuIUdknsoVU2qYci2PQ3XyEqU2ClodUg9z70dfmfweI3Fgq8OWpKVPvgZVkjI5aayONo+iEdTDjYU2tLoxvyEbe9V9xIcRY7i7dWflRMhuMv9uZf6f3rkHSvEjV+nLgmRCvMo+GeZSFq5krHkasji5x5t9/0VBgsQVC4LKVyD+lCx5e9Z5NxVst0uO80U/2IMukPOb/USaQfVlzGcb1hlfiMR3cEFTaVEH1FZWnLmSD+1fNZnc2e/aSNYIr+kdAcBG23eGMRt1CSFuPJV8udubvUE4n8HZkS9p1PoN34SUk87jA+UE+h71IeBesdNQdOx9OXC5sx7kl1ZU0rYHmORvVz+E2ps+RGc19DglthE8O87a1+T/SmOEOqZGqUP2meqTBvEHCXmnFlfN/mGe1V79o/hpqx+Y7qZM9VyioGS0E4U0B5DvVh3S1qsnHiDc4aChq4NFEggdPKrclssSY62HUBaV/1dPKtDmcdSo+ebWkbpLsjt5tiDMjs7PoQn7xo/wDT5UAK3WXUqQpQWMcigrBBrpa2QE6L4+qtsZrMC5ZCmhulQPfHTFIfaR4UxIjP+JbFHDSeshpA+VWfLypx95zjLkvS5CpEhXiuK+tQO68f96s77NNon3DiPEfgrCURwpbqldhjoffyqup8KRCaafW1ht0cyFdiP+av77HfwyRf5KsBxDKTzDqkZ61ATlxwWhqFy9s6jkW7Sarbb0hguzw4wPBwRtzq9aHaXf1Xp9xbt8g2GNZ1r8Qu24geMs9PlHXPnUx0dftL3+JNYt0liZyLU3JJ+pZ7j1FCtTpjHWNqsrSQiJGa+ILfZKs4Ap49mXnsY62tF2d4b6gmPyPg4j7DjohJGSnI7ntmuJUMLZQOYALIGxHb09K7k466ttemtAOpnOOK+MKUIbwMrHcD9q471xe7fdr8uVbo6o7HhoQELACk4GO21Kuy6F0AfAz87hxntWMY2SnApRJGD8pOe9aKStKT0SKhYmN1EDOennSfMpWEjcVs8FE4Snf+o9B61d1k4eacd4Mv3eO81Ou77fOVFXzRSNynbbB9aTaM2QPRK1/AOMrJKUKyn96kG1RDSdxbiuqjvjw0udCeiT5VLgQRkbg1hyqpGiLtFecyk4Tnf1p3DgTJu0NAfWf/AG0/X+w70zW4jxQnPTfJ6U6tk2TbZzFxt73hyWVhaHM7hQ6HFdEyiElh1lZbkMPMOJOFJcQUkH2NIPoUU/NsQP7VI9S6tvN/luTLh4C3XE4WUMjJPn/91GlLUo8quvepQy4GrqSEbe+/nXS32Jbqhux6jiOPAFLviBGO2MZrnB5HMCkVM+C+sTom53px08rcmCcD/MTiguASti/Ea5PMcRLrKhOqZUiQoocbVg9aWsPE/W1okfEQtRzQs7HncyMeVQlyY7PluyHCSpxZVk98mkJboZQQjqaZ0wJUiwNbcZ9cX20Kgzbuotq2UE7cwqf8DOP823rgWXUwS7bUITHbeH1tDoM+dc3TM+BzE9adWxXh8ijkYIO3eqnXQ6ijqT7YF2sUi12poOoXNdHiNYO4R2yfWucI0VSkkhXOkDPMD0ppr7UMq/3lD8h1RQy2httBPTAx/ajOk/A+FWHG8gI3INKpch20SDhtphOqdWW+2RkrcQ6sF7b9I612NxGtMaDwpulsYb5GGoHIkJ26VzV9lK+2+x8SzFuBSEzUFEZw/pV5fvXVuvWTM0ncWCoYcZKQPOi23JFc3REvszW5EPhqyoEFbshSv2pf7QdlVedDPMADKHQQe3WluBhDGh22By8zLymx7VJdctx3NK3EyFpQ0lhS+dRwEkdPehK9wtmNJxxC01b46iPu46BsfQVC+M/FWwaRjfwx9tU24PNEFpBxyJI7mqk1V9oq4WluPa9MRWHBHSEuyHd+cjyFUrrDVU3V1+cvFyTyyHTlQB29wPKil7LIw9lzWj7Rr9qhtQotibWw0flC1ZOKgPE/iRe9d3/4lL0hhjZLMVCzsfQCq/ffUt5KhjmGwKRVg8EXLSvVxduimEOJRmOXehVTUixIw3c+J2m7ah5b1xagvoKBzK5sp8lDtRvSF0TebSXHh/MtK5HQB3PSpVxc19EtEVu3W8MTZbufESo5S2n1qouG0i5K1I6qNCeeZf5viEtgkIydlftWPV4t8OD6f6a8j9nqUpP8XwWawtbCuQ7juM9KXvdsYvVlfi9S4jKT3Sod6TcQnOU4x/qfet4jzjDhKDsa40HsZ6zlxxywcXymij5cJ2HJchPpUlTZIIPUnsa2syE/xOIVfP8AfJzn3qecVrQHQi+xQB8vK+AO/aq9YWpJStHyuDf2r6LTZfkijxfznj5aHUuFcejGsUOvXi4Bwkr8c4zvygHYD0rV1p6a+xLZQ44mSkJSE7qSpIxj0qVK0zdNUQhd7XCcdUlPI+2kZOR+r96l/wBmzT6muIEqJd4igmMz4yWnEfrzjarXT5OLKSorCRpe/MRkzF2iWlo7lfhnH70Lj2+HLgSviHil9L6A035g9T64r6RuWS2yoa2HIzPKsYIKRy+1clfaL4RI05f7ffrKgohyZiUPND9Cieo9KzZZboNGzx0t+pjF/saIyiOwnJPK2kbn0FOuUFsLOdxivXJgNKQEjACRt+1JsPlTXIR0r5qfbs96wfjjS/ogWrJC2NUOvtuFLqOTAScYwK6J4WcdrHC0hEg6kkuLmNHlKs5OPWuZNav41NKV+ohP+1CvESEbKAUfMdq+n08YyxRs8O89zr8n+nbzWpLJrLVdol2OWmQkc3jDoUgdKs9LBUPl3BHy5r55aG1VdNL3xi5291YKFgqTn5VCu+tF36PqHTUC7IcQkyWgsp5h8p7007XRw5RKk4qWvk4vabntJKcYaJHTrVp6mtbVzscu3SEczbzamx6kio3xRQBd7TMQ2leJKMEb4ORU/cSlxp0E42OD5bb0XJqhWqORrPob/FGldQadS1mfZ3VOxAeu3b2qvuHWqbjo6XqG2tLMeTLhlhIPRJGc588107oO3qicV9UOIQEMOtAoHn5mufvtQ6W/gGuzNio8NM0eL8g2SfKrE7Gi+Sr7Bq+/abuImWue7FdUrmXg7ZPXNXHwz13eNQTZsm7Si/IBSrmJ5cJyNvaue71zBsOnJwrJ/wCamPDa/M2ychyWcR32w2tROwGc0ISqXJZOFx4Ls+2TEnP2ix3rmV8IlHIoKOUpVjtXNzTrTQBIJyNhmui/tZXhqbww0Y1ClofamSHFEIOQEpSCBXOseMlA5ynmKjRffAuNOuRw0844B+hIpwgNYyolR9TSaUjl6Y9MV5ISonO2KNE98CbvM458p5Ujy60bi6kuMHSDunYC/AZfd8SQ4k/O7/lz5UIQ2FAkHNYUlI33oMPYgkq6K6dwPOptpGa5JgFl45cZOM+YqGjByCdqlWhkjwH1n6ubH7VmzL8bL8b9ABTKV5UKZrC2V+lKokKThJ3pRaQ6MEYzWooQgl1WcpNbOK5sHG9N30KaX3Arcqygb7Z6UrdBNFOKbWc7g02ubvisHHUUQKW1pxkA4obPQUEj9OKEuiIcWVY8LB8qSknxJuBnHem9qlBtK0q88A06ZZX4xf5kkdQM0E+Bn2aXghPhNA7d6cxk4QkIO+DimM1PiPFSlZKTTtg8hTnJA6Y70i7G6GN0acbWl0pwhX0k/q86lGmtoi08wH3Z2FNNQuovRiiJDMRiI18yc82/nmrw4McCpGrNMC8OXwQubIDZZKuYY65qJU7YJukR122x/wDDekb1GUpuc3MytwbAIQd6vO8cetFJaNsWJLvIgILoIws8u+B161V2tLL/AIPuNr0m8+ZKIbge8cjHOHDunHaujbBwq0BBtUeU1puA8+4ylYckN86sqGSaeUorsrnG4plZ8LOLmkrbBkQpi5jSlyFOhfgKKQk9MnGKJ8V+LWlp+ibhbIUwmS80S35dKgf2hrijSDU7TNoWhpFxUHQ22AA235ZqgTsQUFZBSecE5IpqtWSMUIFJkvcqElS1q2SgEkn2olcdL3u2QUzrhAdZjqGApfTB6Crx4T6QtUS3QblJjJXNUznnWN0knagX2hLytUiPp5tYbY5fFeONyrsBURdfBS6fFaUHeTKUnG3lU84TaDueu7uWmFqjsIVl6QNuUeQqEpW4pJaAGeYFWa7Z+zHp+NbOG0V9DaCuZl9avM9MUJS2qwORztxp0dadH3KDY7ctcmQUZefUckk9K6J4AaBh6d0bHEuOlcma14jqikZIPaqw49W0M8Z7C9JSkx5DqAvsMZrp22JbbgMIaI5OQcuD27YpZyuIqm/RzrxCsKrFqeXDSkpjrPOx6JPao42nblq5/tDIgR9Jqv75CVQSkA43XzHGKptDjSwhxBylaQpJG4INcTVYtsrPYvpjyf3ulUW7lHsw7FbmRnIrwCmnQQtB7+tTPQPBTRFz0m09IffXKeyFLC0/dnyxUUjnJwobUw1mxdTbW5truU2G6zuRHcKQr9qfR5XB0VfVPjFq9P8AJFflEs3RkK2cIHJ1svlxSzDluhUaUpOQPIU54nz4NijxuIVl8KQlJHiKYAw4PM1DIDieI3A2e1dpKpF0tCSoOL3VhPnQrgrCVqPh/qHQz9wU25gGMSeblJ/7V2onkGSDTo6B4f6tt2qrI1c7Y8lxheOcZ3bUfOo79oQsuadhRV7uLfDiPZPWqb4URb5wt4ko03eVOCFcTyDl3SVH6T/epzxfu6Z2oUQw8FCIgtAZ35v1HFU547Yto6PhIb9dBL9lcTAXEAEdBQyOOV4jBx1o7Kb+Q7dKFvsKSCtJxsc4r52cG5HvKaUCo9X5d1FMdUSFcwx7Uc4Z6fsmoZb0S63ByO4BlsJIAV+5o9xu0c/Bfh3yEw4qDIYQXFgY5Tjem44UXN7QrOrbNPL7fLzONAcpR+9fS4lUEeE+WyRlq8kv7FblwpuAk8lmuLcxlRx82QpPlntUbuNz1VYZptEu6TY/gfKWm1kAjzFS7QXE1q2Q/wCG6hZdebbGEPNjmUD5EVFuJmooup798dBYW02hPJlWxV70/s51Jkv4S8RLi1e4VmvcxyVb3JKSlTiiVIVkb5NdsNFK2g40rmSrdJ96+a0VbsSSzKUCEpcSrKfIGuweGHHfS11YhWaaXIMlKEtIU4chRGwpZxtlU4/omlmZRD4jXKM70kMcyPfNVv8Aa3s4cgWi6BvmCJQQrboKsqEUzuJMh9CgpqPGzzjcEntTHj7ARN4cz+YZcZKFoOOmFUY9ld0cXcatJK05eFR0pKY8uOiQz68wyagtpJcgho/Uk4xXXv2jNHi9cIbZqNhrMq3w2y5tuUEb1x9FyytZHlmhLuy+ErQ8mz5Ty49vVJWtmMMpSVEhOeuPKllyMYQ2OneggdUla1dVrPWn0XlDXMsnPv1oRlyNt4OheCGn48nRUpi+xLe+xc1FUUc4+I5sdfQCq94lRNLw7gi1acZlB2OOSU64QUKWOpGO1Q+2Srg1IQ9EkvRygYQULIKQeoFPneYIJJUVK+pRO9X9lVUNCrwkcrZye+OlYZQteCqlfDSgZOFE17nCUgYqEMONBAOBT7Ts5cGenmI8Jey89h5imS3gRjGcetaOlBSckBYG48jVcoKSoaLafBklHZO9KNKHOAa2UgEZFYQ0AckU/sUUeQhxOFJ3FDZLakHI6UTKSACfl/zGk3miU9Mg96DQbBaFEKzmsSDzJPNvSr6OToK3s8T+IzmYfjIaW8eRLi/oz5GlfPAVwAG8plYwT12qdaf0bd7tpibfIyUGPDTlzzAoBNtjto1AiJdYy2Sy5yuJx0Hn7Guo9HXnRL1gcb0240IUaMly4R0ghK8DfOetNjgubBkm1VHJsgku+QOxp1GPMUpJOwwPU0Z4pXWy3jWkiXp+M2xB+lKUpxk010xDMy9wYhP4zyUAnqMmkceeB1JtclgRNKrtnCdu8vxlIduUkJbKh1QDg12PwLhNwOH9tYASAqMMn1qCcT9LtOcIotujtAuwmEqCEjfAxkj1qYcDb6xc9FQSjKS02GlgJ3Cx51MsfxKXPcVN9qSMGtZW6UtASHwEAj/LXSFhCTp+2rKgAIre56fSKoD7X6EGXp1aThby3Uk+WMVBuJfGm+/4XtunbPI+F/l/DfdSd1cu1K4OUUMm3jX+jb7WzbKdbiY282808NikghOP01STLqucZCgkjYY3NOpTk64ueLNkuSCRuVqJrd4HlaTsQlOMJFXJcBTov/hfqaBO061481lh9gBLqXCBgD/6qpeJ93a1BrN9yE4HWWz4TSv68dxUSUFBSlJKkgnoCRmpBoGE1P1jbY2PkXISTn3qJUrHlLgmGtNFp03w+sctcfllTCVvFXXBO1dS8AUtt8L7MlCgoeAf23qHfaJ018Xw0bcipPNDCSMfq26/tRz7NMnxuGcJKfqZHhr96TJzApcgD9qCyyJbNou0RgqXHlAvEJ+lGdqg9++0dcbfLRCs0NkxYyQ0VuDdShsalf2tdbotloZ01FViTKBW4odk1QXC+yR7pPmXGbHUqBGirKlLHy8/YijGNx5HguC29W8TYHEvhNOjLY+GntOIMhrzSTjIodKsLmnxFtYUtTRitvsOH9YUOn7VTWklup1QI7CwG5K1tkdldeX/AFxV/ca3HrLw005dZqQi5wkttqUn9af1Vn1OFSx/2fQeB8nLQ6qLvhgeHvnIIIO4NFPDC2S0sjChjB6UJgvN3K3s3GEoHxUhWR/rROC4H1k+RwfeuLFODPYJyhlhuXKZXDFxuekNVSY0JS0xpRLbzZ+laVUCi3u76U1Ii+Wd8sPNrPiBO6VjP6h5VN+LkTwoDV1jDncYcAUvyPY0kvhNqu8aUN7iLZcEhrxEtk7nzxXd081OCPHfPaJ6TVSVcMtDVcg614eWnVVviKXdIa25ICD8xwfmQPTaqisEi8XXidd512DqPuytttX6ebfHvUv+ySmYi4XSJMdeRHZPKWFHISoHelpV0g3XX9+MNpppuI4G/EHVwnrSayVYy36Xipa+PHQ3eSFIO5HvTNScoIG5ziichOFkUMkq8PmVgnl+bA9K4a5o9hlL8Gy0eNEaIzwWbZLaS8uOgNjH6iBRjhNYzbeFEeFKbQoKikuJUNgSKjdlvMbiWxaYMMFyLEAMlORkFG1WtenGrZpuUoZShqOoD0ATtX0EP4I8B18r1M/9ZwPquMuJqW5x46PladXlKR2zUfGfDDhGAo+dWZpezPX5jV95WlThbQopPvVX8jgTyFR5Uj+1XUUxZs68d0q5uuRvWzUgBaVNrKHAQQodj50kpshpSSObHzb96SYZ8XmWDy8u/r+3rUSsZrg7l+zXclXXQDVxkJJkc3It1XVZGwP9qknFJ5p7TirXnKpriWgnucHJqtOB2rYLvDWNHtrHLNbUGPhWuq1/1Hyqe2myXaVd27xqBxDjzf4bCfw2x/zUcEzJJ88j3XERhvhLdYshI8Jq1KQoeQCa+bkx0Nqd5c8pJ5T6dq+k+v5DA0ReBLUEsKiOBfOfqTivm1qyBItt2diuoKfmLjWe6D0/0qrI9kTRp3uY0iqA+ZW5PSiMRtTzgKunlQ2EkurSlIyM1I4KEoGVJwRSY+S/I6HsYBtATy1s66cYxSfMSo+VeAJ2PQVoKDCskAZpPlPNjNbOKCdq0ztQbIZSTzhOTjvgVZbOmIh4ES7/ABm25slb3O4Ej54wBxg+/Wq0T0BCsnyqVaU1i7ZtO3myqC/DuLXKCnfCsjr6VAO/RHVpIHU7VNeG2hXNaJeRGvUGE+0RhqQsJKwfImoaopJyRt3NLWqWYNwYkBSyGnAo8pxzAHoaYhdWruDIbscc6a8SZcwMvpK8oIHU57VSlyYl2+U5FltradbUUrQvqk1fOseO8Rm3Wl7SLTrcttoIkpebATjHTbrvvVD6pvcm/wB6lXSaoF+SvnWQMAmgyLsGSCCd+lPtISrZbb61c7oyZEeH94GezhzjB9utDFEEbn2pIEhPJ1B2I9aTosDnFjVsXVd9E6NGVGZaaDKRndYHc+dRe1aguVtbfbgyFNB5PIvlOxHlTS6haXuUA4G29JMJ3+mqpSaY6SaHUc78565yB60d03cVW+8RJx6MOpXnGehqPk8tSrQENNzdnQ1pCv5ZTqSexSM02Plgl0d6aQlNX3S0OakBaHmApBz1yN6D8LVJtGoLtZVcyEh0uN4HLknrSH2eEP8A/hnaG3lHZtQI8snYUW1pZ5kSS3qG2ZTJij75A/Ujz9TWibVGNcMgn2t+RxWlFKVhPiPZUfPtXJj7jj010uKKil1QGTnG9dJ/aKvzOopGlIMIgICHnXM9l+XtXO5bQFK5QkuFxXMf3pY/xL48KheEEBXKXCkH0rL6y2TykKAOxPei2ldM3bUTjiLYyFhlJKzmhEyOqJKdiycpW0ooUPUUy6IIFfxCmmw2SorAyDjqcVYEK3DSfEmx+MjLSg0o57kmobppppd9hIyORT6c59xXQH2h9Jrbt9r1LCbCkRUIClJ8sdaDdqiNnRUmLGvFgLKkpUy+1yqSR1SR0H/NQHQkdnhxLm2i4PFu3uLL7DpGEp9M+1SbhDemL3oi2ymXAvLSUKz1SQMGoT9rEPtcPgWVKQguYXj6gKzLvaKlZzTxw1MrUuvp8mO6l9lLhSwc5HJ23o3cteaea4dt2i1NLbmKbDS2+XlwrG6j51EdH6Ol6onvR7e4034KApxTh2HlUdmRFMS32SAXWHFNn1wcE1qatUWpKg1oOXFt97bvM5kuR7fhxxsbc2Tiul+MLcLW/BaJc7S6h1trl+VPzKJPVOPSudNIadnX63m3QEJW7IdKVFRwEpAzvVm/Z3vkex3e4aTu0gCMt9JbDm6CUn5h6ZpJoN1JNAfhFBuULS8h+StS4rUjkRkfhg9QanSWEtteO13GeUdR61bd3t2jLfZLjyuwYTEhJWopyd8Z6YrnWzaij3Fpxy2vufDodUlKVfUkA43rj6qKh+VcHp30t5Z6rH8E+1/9JNNhtz7dIiPgHxU8pz0FW3wriiNw6tUR50KcS04EqJ2G5ABqn7fMS+rCjyq9e9M9T641JoRyNcLYrniPnkejq3TzeYptJmp1+w/V3jPuMG+PcS2NNaViaLsV8ubriVS5LTrzqwr5WyQcDNc46FlOeJc7kgfO7J6nfO+9Y11xp1Nqu3G3O8kSORlSWtub3pzwxiFWj0LUMKW6tQJ771drpNYz5z6Nwv73cyYtS2ZKAWlZOO/nQy7rKY7xIP0HpvTbkciPlTZ2zRDxmHPDW8oJSCOYnpiuRB8o9U1NRxSaNfsjzFta7mxgcIeSoAFWATmuguMsxMPQVyUpZQVMkZz0ri7Vr40zrt6Tpy4qQgKS6lTSiME7kV0Poq9z+LtgjRJS22m4iAZpJ3UelfSR4ijwHWL/ALSf9mPs3aVdVoG5PSkFKLkFBIUnfHnXNWt4C7Bq24W9aMBt1QwR2z1r6A2K2RrVbkRI6A0203ypAO2POuWeM+nY8zjw3G8MKZnKSlX9v+adNszRkVbw2uFti6lQm7sNuxHx4aisZCVHpinvFPRrtkmruUNoqgPnJ5Bs0f8AiguurBI0rqiXanBhUZzYeY6g1eOkpEO9aHjJlI8ZtbPI4F75IFHouTsh32U7y5beI7UJ1afBmIKFA9fQj1rs8pTygDlwDt5V89G550ZxC+KhrK/4fJDiB/l68tdpwde2y96Ej3yKotKmMYQ13SsjAH96nbM2WNAvV0CXrSc/ZWXVNWhtwCS6N/FI6p9q5U+1PbWneKTNss8YFTMdLCUN78x7V2WzIFg0E7McbAWxFU+4nvzY3zXCF51gs6/c1JcEKeWpxRAT1HlUnFVyTTNp8EZctcqzzVw5rRakNn50n9NOkLUTgb5ohre5Rb3MjXeO6rx5Cfv0K6g9s0Ia5gd+p6VXFJdGqbHyVKVgZxSgJGN6atqwdzS4cztirCsUODgq6e1ZWlJGAQFeR70T0nZZuo79Fs8DwxJkq5UFZwnPrRHVGi73py8SbVcIaVOMJ5lKZVlJHnk0KsVyojaUjB2OcYBIxSZSR3PltSzvOk4UcHvSRJBOFZosKZ//2Q==" alt="Foto Profil - Taslim Siolimbona, S.Pd." id="devPhoto"></div>
+        <div class="devprofile-info">
+          <h3>Taslim Siolimbona, S.Pd.</h3>
+          <p class="devrole">Guru Bahasa Inggris Tingkat Lanjut</p>
+          <div class="devbadges">
+            <span class="devbadge">🏫 SMA Negeri 4 Ternate</span>
+            <span class="devbadge">📘 Kelas XI · Fase F</span>
+          </div>
+          <div class="devmeta">
+            <div class="devmeta-row"><span class="devmeta-label">NIP</span><span class="devmeta-val">198406262019031003</span></div>
+            <div class="devmeta-row"><span class="devmeta-label">No. HP</span><span class="devmeta-val">085145453435</span></div>
+            <div class="devmeta-row"><span class="devmeta-label">Mapel</span><span class="devmeta-val">Bahasa Inggris Tingkat Lanjut — Kelas XI, Fase F</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>About This Virtual Lab</h3>
+        <p>Media Pembelajaran Interaktif ini dikembangkan untuk mendukung pembelajaran Discussion Text (Part 2: Mapping Pros &amp; Cons and Structuring Oral Arguments) melalui pendekatan simulasi digital, guna mengatasi kendala speaking anxiety, keterbatasan kosakata, kesulitan memahami teks otentik, rendahnya motivasi, dan pasifnya siswa dalam diskusi kelompok.</p>
+      </div>
+      <div class="card">
+        <h3>Tech Stack</h3>
+        <span class="pill">HTML5</span><span class="pill">CSS3</span><span class="pill">Vanilla JavaScript</span><span class="pill">Web Audio API</span><span class="pill">LocalStorage</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="ftr">
+    <span>© 2026 SMA Negeri 4 Ternate — Bahasa Inggris Tingkat Lanjut</span>
+    <span>Fase F · Kelas XI · Discussion Text Part 2</span>
+  </div>
+</div>
+</div>
+
+<script>
+/* ===================== ONLINE BACKEND (Google Apps Script) ===================== */
+/* PENTING (untuk guru): setelah men-deploy Google Apps Script (lihat panduan
+   Code.gs terpisah), salin URL Web App hasil deploy dan tempel di antara
+   tanda kutip di bawah ini. Jika dikosongkan, Lab Maya tetap berjalan
+   normal secara offline menggunakan localStorage di perangkat masing-masing. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxowLbfewxdAo2xz0G-kRBgpzgknAKpdF0DuPm0EIpV9uyA21CGfhYRlkj6-ANFPUUMMg/exec'; // <-- TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI (deploy Code.gs terpisah untuk Lab Maya ini)
+
+async function submitToBackend(record){
+  if(!API_URL) return {ok:false, offline:true};
+  try{
+    const res=await fetch(API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'submit', ...record})
+    });
+    return await res.json();
+  }catch(err){ console.error('submitToBackend error:', err); return {ok:false, error:String(err)}; }
+}
+async function fetchSubmissions(password){
+  if(!API_URL) return {ok:false, offline:true};
+  try{
+    const res=await fetch(API_URL+'?action=list&password='+encodeURIComponent(password));
+    return await res.json();
+  }catch(err){ console.error('fetchSubmissions error:', err); return {ok:false, error:String(err)}; }
+}
+async function resetSubmissionsOnBackend(password){
+  if(!API_URL) return {ok:false, offline:true};
+  try{
+    const res=await fetch(API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'reset', password})
+    });
+    return await res.json();
+  }catch(err){ console.error('resetSubmissionsOnBackend error:', err); return {ok:false, error:String(err)}; }
+}
+
+/* ===================== SAFE STORAGE (fallback jika localStorage diblokir, mis. di preview sandbox) ===================== */
+const _memStore={};
+let _storageBlocked=false;
+const safeStorage={
+  get(key){
+    try{ return localStorage.getItem(key); }
+    catch(e){ _storageBlocked=true; return (key in _memStore)? _memStore[key] : null; }
+  },
+  set(key,val){
+    try{ localStorage.setItem(key,val); }
+    catch(e){ _storageBlocked=true; _memStore[key]=val; }
+  },
+  remove(key){
+    try{ localStorage.removeItem(key); }
+    catch(e){ _storageBlocked=true; delete _memStore[key]; }
+  }
+};
+
+/* ===================== AUDIO ===================== */
+let audioCtx=null, soundOn=true;
+function initAudio(){ try{audioCtx = new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+function beep(freq=440,dur=0.09,type='sine',vol=0.06){
+  if(!soundOn||!audioCtx) return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type; o.frequency.value=freq; g.gain.value=vol;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+  o.stop(audioCtx.currentTime+dur);
+}
+function sndClick(){beep(520,0.06,'square',0.05);}
+function sndOk(){beep(660,0.09,'sine',0.07); setTimeout(()=>beep(880,0.12,'sine',0.07),90);}
+function sndNo(){beep(180,0.18,'sawtooth',0.06);}
+function sndSubmit(){beep(440,0.08,'sine',0.06); setTimeout(()=>beep(660,0.08,'sine',0.06),80); setTimeout(()=>beep(880,0.15,'sine',0.08),160);}
+
+document.getElementById('soundBtn').onclick=()=>{
+  soundOn=!soundOn;
+  document.getElementById('soundBtn').textContent = soundOn? '🔊':'🔇';
+  sndClick();
+};
+
+/* ===================== SPLASH / FULLSCREEN / SCALING ===================== */
+let pct=0;
+const loadTimer=setInterval(()=>{
+  pct+=Math.random()*18;
+  if(pct>=100){pct=100; clearInterval(loadTimer); document.getElementById('startBtn').style.display='inline-block';}
+  document.getElementById('loadBar').style.width=pct+'%';
+  document.getElementById('loadPct').textContent='Loading... '+Math.floor(pct)+'%';
+},220);
+
+document.getElementById('startBtn').onclick=function(){
+  initAudio(); sndSubmit();
+  const el=document.documentElement;
+  const reqFS = el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(reqFS){ try{ reqFS.call(el); }catch(e){} }
+  if(screen.orientation && screen.orientation.lock){ screen.orientation.lock('landscape').catch(()=>{}); }
+  document.getElementById('splash').style.display='none';
+  scaleStage();
+};
+document.getElementById('fsBtn').onclick=function(){
+  sndClick();
+  const el=document.documentElement;
+  const reqFS = el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(reqFS){ try{ reqFS.call(el); }catch(e){} }
+};
+
+/* isForceLandscape mirrors the CSS media query: phone-width screens in portrait
+   get rotated 90deg via CSS, so the JS scale math must use swapped dimensions. */
+function isForceLandscape(){
+  return window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+}
+function scaleStage(){
+  let w = (window.visualViewport? window.visualViewport.width : window.innerWidth);
+  let h = (window.visualViewport? window.visualViewport.height : window.innerHeight);
+  if(isForceLandscape()){ const t=w; w=h; h=t; } // dimensions are swapped by the CSS rotate
+  const scale = Math.min(w/1280, h/720);
+  document.getElementById('stage').style.transform = 'scale('+scale+')';
+}
+window.addEventListener('resize', scaleStage);
+window.addEventListener('orientationchange', ()=>{setTimeout(scaleStage,300);});
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', scaleStage); }
+scaleStage();
+
+/* ===================== TABS ===================== */
+document.querySelectorAll('#tabs button').forEach(btn=>{
+  btn.onclick=()=>{
+    sndClick();
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+    document.getElementById('pane-'+btn.dataset.tab).classList.add('active');
+  };
+});
+
+/* ===================== DATA: 3 MEETINGS ===================== */
+const MEETINGS=[
+{id:1, title:"Pro & Contra Argument Mapping", focus:"Categorizing Perspectives",
+ tp:"Peserta didik dapat mengidentifikasi dan mengklasifikasikan argumen pro dan kontra suatu isu ke dalam perspektif ekonomi, sosial, pendidikan, dan lingkungan melalui kegiatan argument mapping.",
+ theory:`<div class="card"><h3>What is Discussion Text &amp; Argument Mapping?</h3><p>A discussion text presents both sides (pro and contra) of a controversial issue before reaching a balanced conclusion. Before speaking or writing, good arguers organize their ideas using an <b>argument map</b> — a chart that groups arguments by category so the discussion stays clear and well-organized.</p></div>
+ <div class="card"><h3>Four Perspectives for Categorizing Arguments</h3><ul>
+ <li><b>Economic</b> — related to money, jobs, cost, or income. <i>e.g. "Online learning saves transportation costs for families."</i></li>
+ <li><b>Social</b> — related to relationships, community, or people's daily lives. <i>e.g. "Social media helps people stay connected with friends and family."</i></li>
+ <li><b>Educational</b> — related to learning, knowledge, or school life. <i>e.g. "Studying abroad broadens students' perspectives and improves language skills."</i></li>
+ <li><b>Environmental</b> — related to nature, pollution, or sustainability. <i>e.g. "Banning plastic bags reduces marine pollution and protects wildlife."</i></li>
+ </ul></div>
+ <div class="card"><h3>Example: Building an Argument Map</h3><p>Issue: <i>"Should smartphones be banned in classrooms?"</i><br><b>Pro (Educational):</b> Banning smartphones helps students focus better on lessons.<br><b>Contra (Social):</b> Smartphones help students stay connected with parents in emergencies.<br>An argument map organizes ideas like this before a discussion or debate begins.</p></div>`,
+ sim:{type:"comprehension", title:"Perspective Classifier", instruction:"Read each statement and decide which perspective (Economic, Social, Educational, or Environmental) it belongs to.",
+   items:[
+     {q:"\"School uniforms reduce clothing expenses for families.\" This argument belongs to which perspective?", opts:["Educational","Economic","Environmental","Social"], a:1},
+     {q:"\"Extracurricular activities help students build friendships and teamwork.\" This is an example of a ___ argument.", opts:["Economic","Environmental","Social","Educational"], a:2},
+     {q:"\"Using public transportation reduces air pollution in the city.\" This statement reflects which perspective?", opts:["Social","Economic","Environmental","Educational"], a:2},
+     {q:"\"Longer library hours give students more time to research and study.\" This belongs to which perspective?", opts:["Environmental","Educational","Economic","Social"], a:1},
+     {q:"\"Renewable energy projects can create new jobs in rural areas.\" This is an example of a ___ argument.", opts:["Social","Educational","Economic","Environmental"], a:2}
+   ]},
+ quiz:[
+   {q:"In a discussion text, arguments related to jobs, income, and cost are best categorized under which perspective?", opts:["Social","Economic","Educational","Environmental","Political"], a:1},
+   {q:"\"Online learning saves transportation costs for families.\" This argument belongs to which category?", opts:["Educational","Environmental","Economic","Social","Cultural"], a:2},
+   {q:"Which statement is an example of an environmental perspective in a discussion about banning plastic bags?", opts:["It reduces production costs for supermarkets.","It reduces marine pollution and protects wildlife.","It improves students' reading habits.","It strengthens family communication.","It increases tourism revenue."], a:1},
+   {q:"What is the main purpose of an argument map in a discussion text?", opts:["To decorate the presentation slide","To organize and categorize pro and contra arguments before speaking or writing","To replace the need for evidence","To translate the text into another language","To summarize the conclusion only"], a:1},
+   {q:"\"Studying abroad broadens students' perspectives and improves their language skills.\" This is an example of a ___ perspective.", opts:["Economic","Environmental","Educational","Social","Legal"], a:2},
+   {q:"A discussion text is mainly written to...", opts:["persuade the reader to only one side","present pro and contra views on a controversial issue","tell a fictional story","give step-by-step instructions"], a:1},
+   {q:"\"Recycling programs can reduce the amount of waste sent to landfills.\" This belongs to which perspective?", opts:["Economic","Environmental","Educational","Social"], a:1},
+   {q:"Before presenting an argument, an argument map is best made during the...", opts:["Resolution stage","planning stage, before speaking or writing","conclusion only","warm-up game"], a:1},
+   {q:"\"Farmers earn extra income by selling organic produce directly to consumers.\" This is an example of a ___ argument.", opts:["Environmental","Social","Economic","Educational"], a:2},
+   {q:"Categorizing arguments into economic, social, educational, and environmental perspectives mainly helps a speaker to...", opts:["memorize vocabulary lists","see an issue from multiple, balanced angles","avoid using evidence","ignore the opposing side"], a:1}
+ ],
+ essay:[
+   {q:"Choose one issue (e.g., 'Should smartphones be banned in classrooms?') and list one pro argument and one contra argument, then categorize each into one perspective (economic, social, educational, or environmental).", key:"Sample answer: Pro (Educational): Banning smartphones helps students focus better on lessons. Contra (Social): Smartphones help students stay connected with parents in emergencies. (Answers may vary; assessed based on correct categorization and relevance.)"},
+   {q:"Explain in your own words what an 'argument map' is and why it is useful before a discussion.", key:"Sample answer: An argument map is a visual or written organization of pro and contra arguments grouped by category. It is useful because it helps speakers organize their ideas clearly and see all perspectives before presenting or debating."},
+   {q:"Give one example of an economic argument and one example of an environmental argument related to the topic 'using public transportation instead of private cars'.", key:"Sample answer: Economic: It reduces fuel expenses for individuals. Environmental: It reduces air pollution and carbon emissions."},
+   {q:"Why is it important to consider multiple perspectives (economic, social, educational, environmental) when discussing an issue?", key:"Sample answer: Considering multiple perspectives helps produce a balanced, well-informed opinion and prevents one-sided arguments, making the discussion more objective and persuasive."},
+   {q:"Create ONE original discussion issue and write one pro argument classified under the 'social' perspective.", key:"Sample answer: Issue: 'Should social media influencers be regulated by the government?' Pro (Social): Regulation can protect young users from harmful or misleading content."}
+ ]},
+
+{id:2, title:"ARE Model for Speaking", focus:"Assertion, Reason, Evidence/Example",
+ tp:"Peserta didik dapat menjelaskan dan menerapkan model ARE (Assertion, Reason, Evidence/Example) untuk menyusun argumen lisan yang logis dan terstruktur.",
+ theory:`<div class="card"><h3>The ARE Model for Speaking</h3><p>A strong oral argument is built from three connected parts, known as the <b>ARE Model</b>:</p><ul>
+ <li><b>Assertion</b> — the main claim or opinion. <i>e.g. "School should start later."</i></li>
+ <li><b>Reason</b> — a logical explanation of WHY the assertion is true. <i>e.g. "...because teenagers need more sleep to concentrate well."</i></li>
+ <li><b>Evidence/Example</b> — concrete proof, data, or a real example that supports the reason. <i>e.g. "For instance, a 2023 study found that students who slept longer scored higher on morning tests."</i></li>
+ </ul></div>
+ <div class="card"><h3>Why the ARE Model Matters</h3><p>Without Evidence/Example, an argument is only an opinion without proof — making it less convincing and easier for listeners to doubt. Practicing the ARE structure with a partner (peer practice) helps speakers organize their ideas before presenting in front of the class.</p></div>
+ <div class="card"><h3>Full Example</h3><p><b>Assertion:</b> Reading books should be a daily habit.<br><b>Reason:</b> because it improves vocabulary.<br><b>Evidence/Example:</b> Students who read 20 minutes daily score higher on language tests.</p></div>`,
+ sim:{type:"comprehension", title:"ARE Identifier", instruction:"Read each sentence and decide which part of the ARE model (Assertion, Reason, or Evidence/Example) it represents.",
+   items:[
+     {q:"\"Students should be allowed to use AI tools for homework.\" This sentence is an example of...", opts:["Reason","Assertion","Evidence/Example"], a:1},
+     {q:"\"...because it helps them understand difficult concepts faster.\" This sentence is an example of...", opts:["Assertion","Evidence/Example","Reason"], a:2},
+     {q:"\"For example, a survey found that 70% of students improved their scores after using tutoring apps.\" This is an example of...", opts:["Evidence/Example","Assertion","Reason"], a:0},
+     {q:"\"Schools should provide more mental health support for students.\" This sentence is an example of...", opts:["Evidence/Example","Assertion","Reason"], a:1},
+     {q:"\"...for instance, a school in Bandung reported fewer absences after adding a counseling program.\" This is an example of...", opts:["Assertion","Reason","Evidence/Example"], a:2}
+   ]},
+ quiz:[
+   {q:"In the ARE model, what does the letter 'A' stand for?", opts:["Analysis","Argument","Assertion","Application","Assumption"], a:2},
+   {q:"Which part of the ARE model explains WHY the claim is true?", opts:["Assertion","Reason","Evidence/Example","Conclusion","Contrast"], a:1},
+   {q:"\"For example, a 2023 study found that students who read daily scored higher on exams.\" This sentence is an example of...", opts:["Assertion","Reason","Evidence/Example","Rebuttal","Cause"], a:2},
+   {q:"Read: \"School should start later because teenagers need more sleep to concentrate well.\" Which part is the Assertion?", opts:["because teenagers need more sleep","School should start later","to concentrate well","teenagers need","more sleep to concentrate"], a:1},
+   {q:"Why is the Evidence/Example part important in an oral argument?", opts:["It makes the speech longer","It confuses the listener","It provides concrete proof that strengthens the claim","It replaces the need for a Reason","It is optional and can be skipped"], a:2},
+   {q:"An argument that only states an opinion without a Reason or Evidence is considered...", opts:["complete and convincing","weak and unconvincing","the strongest part of a speech","unnecessary to improve"], a:1},
+   {q:"\"Because students learn better when they are not sleep-deprived.\" This sentence functions as the...", opts:["Assertion","Reason","Evidence/Example","Conclusion"], a:1},
+   {q:"Peer practice in the ARE model is useful mainly because it...", opts:["replaces the need to write an argument","lets speakers get feedback before presenting to the class","is only for grading purposes","removes the need for evidence"], a:1},
+   {q:"\"Homework should be reduced for junior high students.\" This sentence is an example of the...", opts:["Reason","Evidence/Example","Assertion","Rebuttal"], a:2},
+   {q:"The correct order of the ARE model when building an oral argument is...", opts:["Evidence → Reason → Assertion","Reason → Assertion → Evidence","Assertion → Reason → Evidence/Example","Assertion → Evidence → Rebuttal"], a:2}
+ ],
+ essay:[
+   {q:"Write a short oral argument (3-4 sentences) using the ARE model about the topic 'Should students be allowed to use AI tools for homework?'. Label each part (Assertion, Reason, Evidence/Example).", key:"Sample answer: Assertion: Students should be allowed to use AI tools for homework. Reason: because AI can help them understand difficult concepts faster. Evidence/Example: For example, a survey by an education journal found that 70% of students improved their understanding after using AI-based tutoring apps."},
+   {q:"Explain the difference between 'Reason' and 'Evidence/Example' in the ARE model.", key:"Sample answer: Reason explains WHY the assertion is true using logical explanation, while Evidence/Example provides concrete proof, data, or real examples that support the reason."},
+   {q:"Identify the Assertion, Reason, and Evidence in this argument: \"Reading books should be a daily habit because it improves vocabulary. For instance, students who read 20 minutes daily score higher on language tests.\"", key:"Assertion: Reading books should be a daily habit. Reason: because it improves vocabulary. Evidence/Example: students who read 20 minutes daily score higher on language tests."},
+   {q:"Why can an argument without Evidence/Example be considered weak?", key:"Sample answer: Without evidence, an argument is only an opinion without proof, making it less convincing and easier for listeners to doubt or reject."},
+   {q:"Write one Assertion and one Reason (without Evidence) about the topic 'Should school uniforms be abolished?'.", key:"Sample answer: Assertion: School uniforms should be abolished. Reason: because they limit students' self-expression and individuality."}
+ ]},
+
+{id:3, title:"Cohesive Devices & Oral Presentation", focus:"Adding, Contrasting, Cause/Effect",
+ tp:"Peserta didik dapat menggunakan cohesive devices (penambahan: in addition, furthermore, moreover; kontras: however, on the contrary, despite this; sebab-akibat: therefore, as a result, consequently) secara tepat dalam argumen lisan, serta mempresentasikan argumen pro atau kontra secara lisan menggunakan struktur ARE dan cohesive devices yang tepat.",
+ theory:`<div class="card"><h3>Three Categories of Cohesive Devices</h3><ul>
+ <li><b>Adding Points</b> — in addition, furthermore, moreover. <i>e.g. "Extracurricular activities build teamwork. Furthermore, they improve time-management skills."</i></li>
+ <li><b>Contrasting Points</b> — however, on the contrary, despite this. <i>e.g. "Social media connects people worldwide. However, it can also cause addiction."</i></li>
+ <li><b>Showing Cause/Effect</b> — therefore, as a result, consequently. <i>e.g. "Many students skipped breakfast. As a result, their concentration in class decreased."</i></li>
+ </ul></div>
+ <div class="card"><h3>Combining ARE with Cohesive Devices</h3><p>A polished oral presentation connects the ARE model with cohesive devices so ideas flow smoothly and arguments respond politely to opposing views. Example: <i>"Junk food should be banned in school canteens because it negatively affects students' health. Moreover, it can lower concentration in class. However, some students may bring junk food from home. Therefore, schools should also provide health education alongside the ban."</i></p></div>
+ <div class="card"><h3>Presenting Your Argument</h3><p>In your final presentation, choose one issue, state your Assertion clearly, support it with a Reason and Evidence/Example, and connect your ideas using cohesive devices — while responding politely to classmates who disagree.</p></div>`,
+ sim:{type:"fillblank", title:"Cohesive Device Builder", instruction:"Choose the correct cohesive device to complete each argument.",
+   items:[
+     {sentence:"Volunteering builds character. ___, it looks good on a college application.", options:["However","Furthermore","On the contrary","Despite this"], a:1},
+     {sentence:"The bridge was closed for repairs. ___, traffic in the city center increased significantly.", options:["In addition","Moreover","As a result","However"], a:2},
+     {sentence:"Homework helps students practice. ___, too much of it can cause stress.", options:["Therefore","Moreover","However","As a result"], a:2},
+     {sentence:"Students did not review their notes before the exam. ___, many of them failed to answer the essay questions.", options:["Furthermore","Consequently","Despite this","In addition"], a:1},
+     {sentence:"Team sports teach discipline. ___, they help students build lasting friendships.", options:["On the contrary","Therefore","In addition","However"], a:2}
+   ]},
+ quiz:[
+   {q:"Which expression is used to ADD another point in an argument?", opts:["However","Therefore","Furthermore","On the contrary","Despite this"], a:2},
+   {q:"\"Social media connects people worldwide. ___, it can also cause addiction.\" Which word best fits the blank?", opts:["Moreover","As a result","However","In addition","Consequently"], a:2},
+   {q:"Which cohesive device shows a CAUSE/EFFECT relationship?", opts:["In addition","Despite this","On the contrary","Consequently","Furthermore"], a:3},
+   {q:"\"Many students skipped breakfast. ___, their concentration in class decreased.\" The best word to complete the sentence is...", opts:["Moreover","As a result","On the contrary","In addition","Despite this"], a:1},
+   {q:"Which sentence correctly uses a contrasting cohesive device?", opts:["Despite this, more students are choosing online courses.","Therefore, more students are choosing online courses.","Furthermore, more students are choosing online courses.","As a result, more students are choosing online courses.","Moreover, more students are choosing online courses."], a:0},
+   {q:"\"Public parks improve community well-being. ___, they provide free space for exercise.\" Which word best adds a point?", opts:["However","Moreover","Consequently","On the contrary"], a:1},
+   {q:"Which cohesive device would best introduce an opposing idea in a presentation?", opts:["Furthermore","In addition","However","Therefore"], a:2},
+   {q:"\"The city invested in bike lanes. ___, more residents began cycling to work.\" The best word to complete the sentence is...", opts:["Despite this","On the contrary","As a result","Moreover"], a:2},
+   {q:"A well-connected oral presentation mainly uses cohesive devices to...", opts:["make the speech longer","link ideas smoothly and show relationships between arguments","replace the need for evidence","confuse the audience"], a:1},
+   {q:"\"Despite this\" is best used when a speaker wants to...", opts:["add a similar point","acknowledge an opposing idea before continuing an argument","show a cause and its effect","end the presentation"], a:1}
+ ],
+ essay:[
+   {q:"Combine two sentences using an 'adding points' cohesive device: 'Extracurricular activities build teamwork.' + 'They improve time-management skills.'", key:"Sample answer: Extracurricular activities build teamwork. Furthermore, they improve time-management skills."},
+   {q:"Write a short argument (3-5 sentences) about 'Should junk food be banned in school canteens?' using the ARE model AND at least one cohesive device from each category (adding, contrasting, cause/effect).", key:"Sample answer: Assertion: Junk food should be banned in school canteens. Reason: because it negatively affects students' health. Moreover, it can lower students' concentration in class. However, some students may bring junk food from home. Therefore, schools should also provide health education alongside the ban. Evidence/Example: For example, a school in Jakarta reported improved student energy levels after replacing junk food with healthy snacks."},
+   {q:"Explain when you should use a 'contrasting' cohesive device instead of an 'adding points' device in an argument.", key:"Sample answer: A contrasting device (e.g., however, on the contrary) is used when presenting an opposing idea or acknowledging a counter-argument, while an adding points device (e.g., furthermore, moreover) is used when strengthening the same point with additional supporting information."},
+   {q:"Rewrite this sentence using a cause/effect cohesive device: 'Students did not sleep enough. Their exam scores dropped.'", key:"Sample answer: Students did not sleep enough. As a result, their exam scores dropped."},
+   {q:"Prepare a short closing statement (2-3 sentences) for an oral discussion presentation about any topic of your choice, using at least one cohesive device.", key:"Sample answer (topic: online learning): In conclusion, online learning offers flexibility and accessibility for students. Despite this, schools must ensure equal access to technology for all learners. Therefore, a blended learning approach may be the most effective solution."}
+ ]}
+];
+
+const CP_TEXT = document.querySelector('#pane-procedure .card:nth-child(2) p').textContent;
+
+/* ===================== INIT UI FROM DATA ===================== */
+const meetingSel=document.getElementById('meetingSel');
+MEETINGS.forEach(m=>{
+  const o=document.createElement('option'); o.value=m.id; o.textContent='Meeting '+m.id+' — '+m.title; meetingSel.appendChild(o);
+});
+let currentMeeting=1;
+meetingSel.onchange=()=>{ currentMeeting=parseInt(meetingSel.value); sndClick(); renderAll(); syncChips(); };
+
+function buildChips(container){
+  container.innerHTML='';
+  MEETINGS.forEach(m=>{
+    const b=document.createElement('button'); b.textContent='M'+m.id;
+    b.onclick=()=>{ currentMeeting=m.id; meetingSel.value=m.id; sndClick(); renderAll(); syncChips(); };
+    container.appendChild(b);
+  });
+}
+buildChips(document.getElementById('chipsTheory'));
+buildChips(document.getElementById('chipsSim'));
+buildChips(document.getElementById('chipsLkpd'));
+function syncChips(){
+  [document.getElementById('chipsTheory'),document.getElementById('chipsSim'),document.getElementById('chipsLkpd')].forEach(c=>{
+    [...c.children].forEach((b,i)=> b.classList.toggle('active', MEETINGS[i].id===currentMeeting));
+  });
+}
+syncChips();
+
+/* ---- Answer Key chip navigation (independent state) ---- */
+let keyMeetingSim=1, keyMeetingLkpd=1;
+function buildKeyChips(container, getVal, setVal, renderFn){
+  container.innerHTML='';
+  MEETINGS.forEach(m=>{
+    const b=document.createElement('button'); b.textContent='M'+m.id;
+    b.onclick=()=>{ setVal(m.id); sndClick(); renderFn(); syncKeyChips(container, getVal); };
+    container.appendChild(b);
+  });
+  syncKeyChips(container, getVal);
+}
+function syncKeyChips(container, getVal){
+  [...container.children].forEach((b,i)=> b.classList.toggle('active', MEETINGS[i].id===getVal()));
+}
+
+/* tujuan pembelajaran per pertemuan */
+const tpMap=document.getElementById('tpMap');
+MEETINGS.forEach(m=>{
+  const li=document.createElement('li'); li.style.marginBottom='8px'; li.style.fontSize='18px'; li.style.color='#d8ecec';
+  li.innerHTML='<b style="color:var(--cyan);">Meeting '+m.id+' — '+m.title+':</b> '+m.tp;
+  tpMap.appendChild(li);
+});
+
+/* procedure map */
+const procMap=document.getElementById('procMap');
+MEETINGS.forEach(m=>{
+  const d=document.createElement('div'); d.className='pill'; d.textContent='M'+m.id+' · '+m.title;
+  procMap.appendChild(d);
+});
+
+/* ===================== MEETING OTP — TIME-BASED (offline, ganti tiap 15 menit) ===================== */
+const OTP_STEP_MS = 15*60*1000; // 15 menit
+const OTP_TYPES = ['theory','sim','lkpd'];
+function otpWindowIndex(){ return Math.floor(Date.now()/OTP_STEP_MS); }
+function otpMsRemaining(){ return OTP_STEP_MS - (Date.now() % OTP_STEP_MS); }
+function otpHash(str){
+  // FNV-1a 32-bit, deterministik, tanpa perlu koneksi internet — hanya berbasis jam perangkat
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function generateOtp(meetingId, type){
+  const idx=otpWindowIndex();
+  const seed=`DISCARG-${type}-M${meetingId}-W${idx}`;
+  return String(otpHash(seed)%10000).padStart(4,'0');
+}
+function generatePanelOtp(name){
+  const idx=otpWindowIndex();
+  const seed=`DISCARG-PANEL-${name}-W${idx}`;
+  return String(otpHash(seed)%10000).padStart(4,'0');
+}
+function otpTimeLabel(){
+  const ms=otpMsRemaining();
+  const totalSec=Math.ceil(ms/1000);
+  const mm=String(Math.floor(totalSec/60)).padStart(2,'0');
+  const ss=String(totalSec%60).padStart(2,'0');
+  return `${mm}:${ss}`;
+}
+
+let unlockedGates={theory:new Set(), sim:new Set(), lkpd:new Set()};
+function gateHTML(type){
+  return `<div class="lockscreen" style="height:360px;">
+    <div class="icon">🔒</div>
+    <h3 style="color:var(--cyan)">Meeting ${currentMeeting} Locked</h3>
+    <p style="font-size:18px;color:var(--muted); max-width:320px; text-align:center;">Masukkan OTP dari guru untuk membuka materi Meeting ${currentMeeting}. OTP berganti otomatis setiap 15 menit.</p>
+    <input type="password" maxlength="4" inputmode="numeric" id="gateInput_${type}" placeholder="••••">
+    <button class="btn" onclick="tryUnlock('${type}')">Buka</button>
+    <div id="gateErr_${type}" style="color:var(--danger); font-size:17.25px; max-width:320px; text-align:center;"></div>
+  </div>`;
+}
+function tryUnlock(type){
+  const val=document.getElementById('gateInput_'+type).value;
+  const correct=generateOtp(currentMeeting, type);
+  if(val===correct){
+    unlockedGates[type].add(currentMeeting); sndOk();
+    if(type==='theory') renderTheory();
+    if(type==='sim') renderSim();
+    if(type==='lkpd') renderLkpd();
+  } else {
+    sndNo();
+    document.getElementById('gateErr_'+type).textContent='Kode OTP salah atau sesi OTP (15 menit) telah berakhir. Minta kode baru pada Guru.';
+  }
+}
+function isLocked(type){ return !unlockedGates[type].has(currentMeeting); }
+
+/* ===================== OTP (referensi guru, password Virtual1) ===================== */
+function checkOtpPass(){
+  const val=document.getElementById('otpPass').value;
+  if(val==='Virtual1'){
+    sndOk();
+    document.getElementById('otpLock').style.display='none';
+    document.getElementById('otpBody').style.display='block';
+    startOtpCountdown();
+  } else {
+    sndNo();
+    document.getElementById('otpErr').textContent='OTP salah. Coba lagi.';
+  }
+}
+let otpCountdownTimer=null;
+let otpLastWindow=null;
+function startOtpCountdown(){
+  renderOtpTable();
+  otpLastWindow=otpWindowIndex();
+  if(otpCountdownTimer) clearInterval(otpCountdownTimer);
+  otpCountdownTimer=setInterval(()=>{
+    const label=document.getElementById('otpCountdown');
+    if(!label){ clearInterval(otpCountdownTimer); return; }
+    label.textContent='Berganti otomatis dalam '+otpTimeLabel();
+    const idx=otpWindowIndex();
+    if(idx!==otpLastWindow){
+      otpLastWindow=idx;
+      renderOtpTable();
+      sndClick();
+    }
+  },1000);
+}
+function renderOtpTable(){
+  const simkeyEl=document.getElementById('otpPanelSimkey');
+  const lkpdkeyEl=document.getElementById('otpPanelLkpdkey');
+  const resultsEl=document.getElementById('otpPanelResults');
+  if(simkeyEl) simkeyEl.textContent=generatePanelOtp('SIMKEY');
+  if(lkpdkeyEl) lkpdkeyEl.textContent=generatePanelOtp('LKPDKEY');
+  if(resultsEl) resultsEl.textContent=generatePanelOtp('RESULTS');
+  const tbody=document.getElementById('otpTbody');
+  let html='';
+  MEETINGS.forEach(m=>{
+    html+=`<tr>
+      <td>Meeting ${m.id} — ${m.title}</td>
+      <td style="font-size:30px; font-weight:800; letter-spacing:4px; color:var(--leaf);">${generateOtp(m.id,'theory')}</td>
+      <td style="font-size:30px; font-weight:800; letter-spacing:4px; color:var(--leaf);">${generateOtp(m.id,'sim')}</td>
+      <td style="font-size:30px; font-weight:800; letter-spacing:4px; color:var(--leaf);">${generateOtp(m.id,'lkpd')}</td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  const label=document.getElementById('otpCountdown');
+  if(label) label.textContent='Berganti otomatis dalam '+otpTimeLabel();
+}
+
+/* ===================== RENDER THEORY ===================== */
+function renderTheory(){
+  const m=MEETINGS.find(x=>x.id===currentMeeting);
+  if(isLocked('theory')){
+    document.getElementById('tpBox').style.display='none';
+    document.getElementById('theoryBody').innerHTML=gateHTML('theory');
+    return;
+  }
+  document.getElementById('tpBox').style.display='block';
+  document.getElementById('tpBox').innerHTML='<b>Tujuan Pembelajaran:</b> '+m.tp;
+  document.getElementById('theoryBody').innerHTML=m.theory;
+}
+
+/* ===================== RENDER SIMULATION ===================== */
+let simState={};
+function renderSim(){
+  const m=MEETINGS.find(x=>x.id===currentMeeting);
+  const box=document.getElementById('simBody');
+  if(isLocked('sim')){ box.innerHTML=gateHTML('sim'); return; }
+  simState={picked:[], done:false};
+  let html=`<div class="card"><h3>${m.sim.title}</h3><p style="font-size:18px;color:var(--muted);margin-bottom:8px;">${m.sim.instruction}</p><div id="simInner"></div><div class="feedback" id="simFeedback"></div></div>`;
+  box.innerHTML=html;
+  const inner=document.getElementById('simInner');
+
+  if(m.sim.type==='order'){
+    let shuffled=[...m.sim.items].sort(()=>Math.random()-0.5);
+    inner.innerHTML='<div id="orderPool"></div><div class="zone" style="margin-top:10px;"><h4>Your Order</h4><div id="orderResult"></div></div>';
+    const pool=document.getElementById('orderPool');
+    shuffled.forEach(it=>{
+      const c=document.createElement('div'); c.className='chip-word'; c.textContent=it.text; c.dataset.id=it.id;
+      c.onclick=()=>{
+        if(c.classList.contains('sel'))return;
+        c.classList.add('sel'); sndClick();
+        simState.picked.push(it.id);
+        const r=document.createElement('div'); r.className='order-slot'; r.style.display='block'; r.style.margin='4px 0'; r.textContent=simState.picked.length+'. '+it.text;
+        document.getElementById('orderResult').appendChild(r);
+        if(simState.picked.length===m.sim.items.length){ checkOrder(m); }
+      };
+      pool.appendChild(c);
+    });
+  } else if(m.sim.type==='sort2'){
+    inner.innerHTML=`<div class="two-col"><div class="zone" id="zoneA"><h4>${m.sim.zoneA}</h4></div><div class="zone" id="zoneB"><h4>${m.sim.zoneB}</h4></div></div><div id="sortPool" style="margin-top:10px;"></div>`;
+    const pool=document.getElementById('sortPool');
+    let remaining=m.sim.items.length; let correctCount=0;
+    m.sim.items.sort(()=>Math.random()-0.5).forEach(it=>{
+      const c=document.createElement('div'); c.className='chip-word'; c.textContent=it.text;
+      c.onclick=()=>{
+        if(c.classList.contains('correct')||c.classList.contains('wrong'))return;
+        const guess = c.parentNode===document.getElementById('zoneA')?'':''; // not used
+      };
+      const wrap=document.createElement('div'); wrap.style.display='flex'; wrap.style.gap='6px'; wrap.style.marginBottom='6px'; wrap.style.alignItems='center';
+      const btnA=document.createElement('button'); btnA.className='btn secondary'; btnA.style.fontSize='10px'; btnA.style.padding='4px 8px'; btnA.textContent='→ '+m.sim.zoneA;
+      const btnB=document.createElement('button'); btnB.className='btn secondary'; btnB.style.fontSize='10px'; btnB.style.padding='4px 8px'; btnB.textContent='→ '+m.sim.zoneB;
+      const answerFn=(choice)=>{
+        remaining--;
+        if(choice===it.correct){ c.classList.add('correct'); sndOk(); correctCount++; }
+        else{ c.classList.add('wrong'); sndNo(); }
+        btnA.disabled=true; btnB.disabled=true;
+        if(remaining===0){
+          document.getElementById('simFeedback').className='feedback '+(correctCount===m.sim.items.length?'ok':'no');
+          document.getElementById('simFeedback').textContent='Score: '+correctCount+'/'+m.sim.items.length+' correct!';
+        }
+      };
+      btnA.onclick=()=>answerFn('A'); btnB.onclick=()=>answerFn('B');
+      wrap.appendChild(c); wrap.appendChild(btnA); wrap.appendChild(btnB);
+      pool.appendChild(wrap);
+    });
+  } else if(m.sim.type==='match'){
+    let terms=[...m.sim.pairs].sort(()=>Math.random()-0.5);
+    let defs=[...m.sim.pairs].sort(()=>Math.random()-0.5);
+    inner.innerHTML='<div class="two-col"><div id="termCol"></div><div id="defCol"></div></div>';
+    const tc=document.getElementById('termCol'), dc=document.getElementById('defCol');
+    let selTerm=null; let matched=0;
+    terms.forEach(p=>{
+      const c=document.createElement('div'); c.className='chip-word'; c.style.display='block'; c.textContent=p.term; c.dataset.term=p.term;
+      c.onclick=()=>{
+        if(c.classList.contains('correct'))return;
+        [...tc.children].forEach(x=>x.classList.remove('sel'));
+        c.classList.add('sel'); selTerm=p.term; sndClick();
+      };
+      tc.appendChild(c);
+    });
+    defs.forEach(p=>{
+      const c=document.createElement('div'); c.className='chip-word'; c.style.display='block'; c.textContent=p.def;
+      c.onclick=()=>{
+        if(c.classList.contains('correct')||!selTerm)return;
+        if(selTerm===p.term){
+          c.classList.add('correct'); sndOk(); matched++;
+          [...tc.children].forEach(x=>{ if(x.dataset.term===selTerm){x.classList.remove('sel'); x.classList.add('correct');} });
+          selTerm=null;
+          if(matched===m.sim.pairs.length){
+            document.getElementById('simFeedback').className='feedback ok';
+            document.getElementById('simFeedback').textContent='All matched! Great job!';
+          }
+        } else { c.classList.add('wrong'); sndNo(); setTimeout(()=>c.classList.remove('wrong'),500); }
+      };
+      dc.appendChild(c);
+    });
+  } else if(m.sim.type==='clickverbs'){
+    const words=m.sim.passage.split(' ');
+    let picked=[]; let inner2='<p class="passage">';
+    words.forEach((w,i)=>{
+      let clean=w.replace(/[.,]/g,'');
+      inner2+=`<span class="word" data-w="${clean}" onclick="pickVerb(this)">${w}</span> `;
+    });
+    inner2+='</p>';
+    inner.innerHTML=inner2;
+    window.pickVerb=function(el){
+      sndClick();
+      const w=el.dataset.w;
+      const isVerb=m.sim.verbs.includes(w);
+      el.classList.toggle('picked');
+      const feedback=document.getElementById('simFeedback');
+      const picks=[...document.querySelectorAll('.passage .word.picked')].map(x=>x.dataset.w);
+      let correctPicks = picks.filter(p=>m.sim.verbs.includes(p)).length;
+      feedback.className='feedback';
+      feedback.textContent='Selected: '+picks.length+' | Correct verbs found: '+correctPicks+'/'+m.sim.verbs.length;
+      if(correctPicks===m.sim.verbs.length && picks.length===m.sim.verbs.length){ feedback.className='feedback ok'; sndOk(); }
+    };
+  } else if(m.sim.type==='fillblank'){
+    let inner2='';
+    m.sim.items.forEach((it,i)=>{
+      inner2+=`<div style="margin-bottom:10px; font-size:18.75px;">${i+1}. ${it.sentence.replace('___','<select class="fb" id="fb'+i+'"><option value="-1">-- choose --</option>'+it.options.map((o,oi)=>`<option value="${oi}">${o}</option>`).join('')+'</select>')}</div>`;
+    });
+    inner2+='<button class="btn" id="checkFb">Check Answers</button>';
+    inner.innerHTML=inner2;
+    document.getElementById('checkFb').onclick=()=>{
+      let correct=0;
+      m.sim.items.forEach((it,i)=>{
+        const sel=document.getElementById('fb'+i);
+        if(parseInt(sel.value)===it.a){ correct++; sel.style.borderColor='var(--leaf)'; } else { sel.style.borderColor='var(--danger)'; }
+      });
+      const fb=document.getElementById('simFeedback');
+      fb.className='feedback '+(correct===m.sim.items.length?'ok':'no');
+      fb.textContent='Score: '+correct+'/'+m.sim.items.length;
+      correct===m.sim.items.length? sndOk(): sndNo();
+    };
+  } else if(m.sim.type==='comprehension'){
+    let inner2='';
+    m.sim.items.forEach((it,i)=>{
+      inner2+=`<div class="qcard"><div class="qtext">${i+1}. ${it.q}</div>`+it.opts.map((o,oi)=>`<button class="opt" onclick="ansComp(this,${i},${oi})" data-i="${i}" data-oi="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')+'</div>';
+    });
+    inner.innerHTML=inner2;
+    window.compAns=window.compAns||{};
+    window.ansComp=function(el,qi,oi){
+      sndClick();
+      document.querySelectorAll(`.opt[data-i="${qi}"]`).forEach(b=>b.classList.remove('sel'));
+      el.classList.add('sel');
+      window.compAns[qi]=oi;
+      const total=m.sim.items.length;
+      const answered=Object.keys(window.compAns).length;
+      if(answered===total){
+        let correct=0;
+        m.sim.items.forEach((it,i)=>{ if(window.compAns[i]===it.a) correct++; });
+        document.getElementById('simFeedback').className='feedback '+(correct===total?'ok':'no');
+        document.getElementById('simFeedback').textContent='Score: '+correct+'/'+total;
+        correct===total? sndOk(): sndNo();
+      }
+    };
+  }
+}
+function checkOrder(m){
+  let correct=0;
+  simState.picked.forEach((id,idx)=>{
+    const item=m.sim.items.find(x=>x.id===id);
+    if(item.correctPos===idx+1) correct++;
+  });
+  const fb=document.getElementById('simFeedback');
+  fb.className='feedback '+(correct===m.sim.items.length?'ok':'no');
+  fb.textContent='Correct order: '+correct+'/'+m.sim.items.length;
+  correct===m.sim.items.length? sndOk(): sndNo();
+}
+
+/* ===================== RENDER LKPD (WORKSHEET) ===================== */
+let lkpdAnswers={};
+let lkpdName='';
+let lkpdClass='';
+function renderLkpd(){
+  const m=MEETINGS.find(x=>x.id===currentMeeting);
+  lkpdAnswers={};
+  const box=document.getElementById('lkpdBody');
+  if(isLocked('lkpd')){ box.innerHTML=gateHTML('lkpd'); return; }
+  box.innerHTML=`<div id="lkpdIntro" class="card" style="max-width:500px;margin:0 auto;">
+    <h3>Student Information</h3>
+    <label style="font-size:18px;color:var(--muted);">Nama Lengkap</label>
+    <input type="text" id="studentName" placeholder="Type your name here...">
+    <label style="font-size:18px;color:var(--muted); margin-top:10px; display:block;">Kelas</label>
+    <input type="text" id="studentClass" placeholder="e.g. XII-1">
+    <button class="btn" style="margin-top:12px;" onclick="startQuiz()">Start Worksheet — Meeting ${m.id}</button>
+  </div><div id="quizArea" style="display:none;"></div>`;
+}
+function startQuiz(){
+  const name=document.getElementById('studentName').value.trim();
+  const kelas=document.getElementById('studentClass').value.trim();
+  if(!name){ alert('Silakan isi nama terlebih dahulu.'); return; }
+  if(!kelas){ alert('Silakan isi kelas terlebih dahulu.'); return; }
+  lkpdName=name; lkpdClass=kelas; sndClick();
+  const m=MEETINGS.find(x=>x.id===currentMeeting);
+  document.getElementById('lkpdIntro').style.display='none';
+  const qa=document.getElementById('quizArea');
+  qa.style.display='block';
+  let html='<div class="quiz-wrap">';
+  m.quiz.forEach((q,i)=>{
+    html+=`<div class="qcard"><div class="qn">Question ${i+1} of ${m.quiz.length}</div><div class="qtext">${q.q}</div>`+
+      q.opts.map((o,oi)=>`<button class="opt" data-qi="${i}" data-oi="${oi}" onclick="pickOpt(this)">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')+
+      '</div>';
+  });
+  html+='<h2 class="panehead" style="margin-top:18px;">✍️ Essay / Uraian</h2>';
+  m.essay.forEach((eq,i)=>{
+    html+=`<div class="qcard"><div class="qn">Essay ${i+1} of ${m.essay.length}</div><div class="qtext">${eq.q}</div>`+
+      `<textarea id="lkpdEssayInput_${i}" rows="4" placeholder="Type your answer here..." style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #245066; background:#04141f; color:var(--ink); font-size:18.75px; font-family:inherit; resize:vertical;"></textarea></div>`;
+  });
+  html+='<div style="text-align:center; margin-top:8px;"><button class="btn amber" onclick="submitLkpd()">Submit Worksheet</button></div></div>';
+  qa.innerHTML=html;
+}
+function pickOpt(el){
+  sndClick();
+  const qi=el.dataset.qi;
+  document.querySelectorAll(`.opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  lkpdAnswers[qi]=parseInt(el.dataset.oi);
+}
+async function submitLkpd(){
+  const m=MEETINGS.find(x=>x.id===currentMeeting);
+  if(Object.keys(lkpdAnswers).length < m.quiz.length){ alert('Mohon jawab semua soal Pilihan Ganda terlebih dahulu.'); return; }
+  const essayAnswers=m.essay.map((eq,i)=>{
+    const el=document.getElementById('lkpdEssayInput_'+i);
+    return el ? el.value.trim() : '';
+  });
+  if(essayAnswers.some(a=>a.length===0)){ alert('Mohon jawab semua soal Essay terlebih dahulu.'); return; }
+  let correct=0;
+  m.quiz.forEach((q,i)=>{ if(lkpdAnswers[i]===q.a) correct++; });
+  const record={
+    name:lkpdName, kelas:lkpdClass, meeting:m.id, score:correct, total:m.quiz.length, time:new Date().toLocaleString('id-ID'),
+    essay1:essayAnswers[0]||'', essay2:essayAnswers[1]||'', essay3:essayAnswers[2]||'', essay4:essayAnswers[3]||'', essay5:essayAnswers[4]||''
+  };
+  const all=JSON.parse(safeStorage.get('discArgLabResults')||'[]');
+  all.push(record);
+  safeStorage.set('discArgLabResults', JSON.stringify(all));
+  sndSubmit();
+  document.getElementById('lkpdBody').innerHTML=`<div class="center"><div style="font-size:60px;">⏳</div><h3 style="color:var(--cyan);">Menyimpan jawaban...</h3><p style="color:var(--muted); font-size:18.75px;">Mohon tunggu sebentar.</p></div>`;
+  const result = await submitToBackend(record);
+  const statusLine = API_URL
+    ? (result && result.ok ? '<p style="color:var(--leaf); font-size:17.25px; margin-top:4px;">☁ Tersimpan online — dapat dilihat guru dari perangkat manapun.</p>' : '<p style="color:var(--amber); font-size:17.25px; margin-top:4px;">⚠ Gagal tersambung ke server online. Data tetap tersimpan di perangkat ini.</p>')
+    : '<p style="color:var(--muted); font-size:16.5px; margin-top:4px;">Mode offline — data tersimpan di perangkat ini saja.</p>';
+  document.getElementById('lkpdBody').innerHTML=`<div class="center"><div style="font-size:60px;">✅</div><h3 style="color:var(--leaf);">Worksheet Submitted!</h3><p style="color:var(--muted); font-size:18.75px;">Thank you, ${lkpdName} (${lkpdClass}). Your answers for Meeting ${m.id} have been recorded.<br>Ask your teacher for your results.</p>${statusLine}<button class="btn secondary" onclick="renderLkpd()">Fill Another Worksheet</button></div>`;
+}
+
+/* ===================== CUSTOM CONFIRM MODAL ===================== */
+function showConfirm(message){
+  return new Promise(resolve=>{
+    const overlay=document.getElementById('customConfirmOverlay');
+    document.getElementById('customConfirmMsg').textContent=message;
+    overlay.style.display='flex';
+    const okBtn=document.getElementById('customConfirmOk');
+    const cancelBtn=document.getElementById('customConfirmCancel');
+    const cleanup=(result)=>{
+      overlay.style.display='none';
+      okBtn.onclick=null; cancelBtn.onclick=null;
+      resolve(result);
+    };
+    okBtn.onclick=()=>{ sndClick(); cleanup(true); };
+    cancelBtn.onclick=()=>{ sndClick(); cleanup(false); };
+  });
+}
+
+/* ===================== SIMULATION ANSWER KEY (TEACHER) ===================== */
+function checkSimkeyPass(){
+  const val=document.getElementById('simkeyPass').value;
+  if(val===generatePanelOtp('SIMKEY')){
+    sndOk();
+    document.getElementById('simkeyLock').style.display='none';
+    document.getElementById('simkeyBody').style.display='block';
+    buildKeyChips(document.getElementById('chipsSimkey'), ()=>keyMeetingSim, v=>keyMeetingSim=v, renderSimkey);
+    renderSimkey();
+  } else {
+    sndNo();
+    document.getElementById('simkeyErr').textContent='Kode OTP salah atau sudah kedaluwarsa (berlaku 15 menit). Lihat kode terbaru di Tab OTP.';
+  }
+}
+function renderSimkey(){
+  const m=MEETINGS.find(x=>x.id===keyMeetingSim);
+  const box=document.getElementById('simkeyContent');
+  const s=m.sim;
+  let html=`<div class="card"><h3>Meeting ${m.id} — ${s.title}</h3>`;
+  if(s.type==='order'){
+    html+='<ol>'+ [...s.items].sort((a,b)=>a.correctPos-b.correctPos).map(it=>`<li>${it.text}</li>`).join('') +'</ol>';
+  } else if(s.type==='sort2'){
+    html+=`<p><b>${s.zoneA}:</b></p><ul>`+ s.items.filter(it=>it.correct==='A').map(it=>`<li>${it.text}</li>`).join('') +'</ul>';
+    html+=`<p><b>${s.zoneB}:</b></p><ul>`+ s.items.filter(it=>it.correct==='B').map(it=>`<li>${it.text}</li>`).join('') +'</ul>';
+  } else if(s.type==='match'){
+    html+='<ul>'+ s.pairs.map(p=>`<li><b>${p.term}</b> — ${p.def}</li>`).join('') +'</ul>';
+  } else if(s.type==='clickverbs'){
+    html+=`<p style="margin-bottom:6px;">${s.passage}</p><p><b>Action verbs:</b> ${s.verbs.join(', ')}</p>`;
+  } else if(s.type==='fillblank'){
+    html+='<ol>'+ s.items.map(it=>`<li>${it.sentence.replace('___','<b>'+it.options[it.a]+'</b>')}</li>`).join('') +'</ol>';
+  } else if(s.type==='comprehension'){
+    html+='<ol>'+ s.items.map(it=>`<li>${it.q}<br><b>Answer: ${String.fromCharCode(65+it.a)}. ${it.opts[it.a]}</b></li>`).join('') +'</ol>';
+  }
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+/* ===================== WORKSHEET ANSWER KEY (TEACHER) ===================== */
+function checkLkpdkeyPass(){
+  const val=document.getElementById('lkpdkeyPass').value;
+  if(val===generatePanelOtp('LKPDKEY')){
+    sndOk();
+    document.getElementById('lkpdkeyLock').style.display='none';
+    document.getElementById('lkpdkeyBody').style.display='block';
+    buildKeyChips(document.getElementById('chipsLkpdkey'), ()=>keyMeetingLkpd, v=>keyMeetingLkpd=v, renderLkpdkey);
+    renderLkpdkey();
+  } else {
+    sndNo();
+    document.getElementById('lkpdkeyErr').textContent='Kode OTP salah atau sudah kedaluwarsa (berlaku 15 menit). Lihat kode terbaru di Tab OTP.';
+  }
+}
+function renderLkpdkey(){
+  const m=MEETINGS.find(x=>x.id===keyMeetingLkpd);
+  const box=document.getElementById('lkpdkeyContent');
+  let html=`<div class="quiz-wrap">`;
+  m.quiz.forEach((q,i)=>{
+    html+=`<div class="qcard"><div class="qn">Question ${i+1} of ${m.quiz.length}</div><div class="qtext">${q.q}</div>`+
+      q.opts.map((o,oi)=> oi===q.a ? `<div class="opt sel" style="border-color:var(--leaf); background:#123c2f;">✔ ${String.fromCharCode(65+oi)}. ${o}</div>` : `<div class="opt" style="opacity:.6;">${String.fromCharCode(65+oi)}. ${o}</div>`).join('')+
+      '</div>';
+  });
+  html+='<h2 class="panehead" style="margin-top:18px;">✍️ Essay / Uraian — Pedoman Penilaian</h2>';
+  m.essay.forEach((eq,i)=>{
+    html+=`<div class="qcard"><div class="qn">Essay ${i+1} of ${m.essay.length}</div><div class="qtext">${eq.q}</div>`+
+      `<div class="tp-box"><b>Pedoman Jawaban:</b> ${eq.key}</div></div>`;
+  });
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+/* ===================== RESULTS (TEACHER, TIME-BASED OTP) ===================== */
+let resultsPassCache='';
+async function checkResultsPass(){
+  const val=document.getElementById('resPass').value;
+  if(val===generatePanelOtp('RESULTS')){
+    sndOk();
+    resultsPassCache=val;
+    document.getElementById('resultsLock').style.display='none';
+    document.getElementById('resultsBody').style.display='block';
+    await renderResultsTable();
+  } else {
+    sndNo();
+    document.getElementById('resErr').textContent='Kode OTP salah atau sudah kedaluwarsa (berlaku 15 menit). Lihat kode terbaru di Tab OTP.';
+  }
+}
+async function renderResultsTable(){
+  const tbody=document.getElementById('resTbody');
+  tbody.innerHTML='<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">⏳ Memuat data...</td></tr>';
+  let all=[]; let sourceNote='';
+  try{
+    if(API_URL){
+      const remote=await fetchSubmissions(resultsPassCache);
+      if(remote && remote.ok && Array.isArray(remote.data)){
+        all=remote.data;
+        sourceNote='<p style="color:var(--leaf); font-size:16.5px; margin-bottom:8px;">☁ Data online — dapat diakses dari perangkat manapun.</p>';
+      } else {
+        all=JSON.parse(safeStorage.get('discArgLabResults')||'[]');
+        sourceNote='<p style="color:var(--amber); font-size:16.5px; margin-bottom:8px;">⚠ Tidak dapat mengambil data online, menampilkan data lokal perangkat ini saja.</p>';
+      }
+    } else {
+      all=JSON.parse(safeStorage.get('discArgLabResults')||'[]');
+      sourceNote='<p style="color:var(--muted); font-size:16.5px; margin-bottom:8px;">Mode offline — menampilkan data lokal perangkat ini saja. Lihat panduan Code.gs untuk mengaktifkan mode online.</p>';
+    }
+    if(_storageBlocked){
+      sourceNote+='<p style="color:var(--amber); font-size:15px; margin-top:4px;">⚠ Penyimpanan permanen (localStorage) tidak dapat diakses di lingkungan pratinjau ini — data hanya bertahan selama sesi ini berjalan. Buka file ini langsung di browser (bukan di jendela pratinjau) agar data tersimpan permanen di perangkat.</p>';
+    }
+  } catch(err){
+    sourceNote='<p style="color:var(--danger); font-size:16.5px; margin-bottom:8px;">⚠ Gagal memuat data: '+String(err.message||err)+'</p>';
+    all=[];
+  }
+  document.getElementById('resSourceNote').innerHTML=sourceNote;
+  tbody.innerHTML='';
+  all.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const m=MEETINGS.find(x=>x.id===Number(r.meeting));
+    let essayHtml='<span style="color:var(--muted); font-size:16.5px;">-</span>';
+    if(m && m.essay){
+      const items=m.essay.map((eq,ei)=>{
+        const ans=r['essay'+(ei+1)]||'<i style="color:var(--muted);">(kosong)</i>';
+        return `<div style="margin-bottom:6px;"><b style="color:var(--cyan);">${ei+1}. ${eq.q}</b><br>${ans}</div>`;
+      }).join('');
+      essayHtml=`<details><summary style="cursor:pointer;color:var(--cyan);">Lihat Essay</summary><div style="max-width:320px; white-space:pre-wrap; font-size:17.25px; margin-top:6px;">${items}</div></details>`;
+    }
+    tr.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.kelas||'-'}</td><td>Meeting ${r.meeting}</td><td>${r.score}/${r.total}</td><td>${r.time}</td><td>${essayHtml}</td>`;
+    tbody.appendChild(tr);
+  });
+  if(all.length===0){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">Belum ada data submission.</td></tr>'; }
+  window._resCache=all;
+}
+function exportCSV(){
+  const all=window._resCache || JSON.parse(safeStorage.get('discArgLabResults')||'[]');
+  const csvEsc=(v)=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='No,Nama,Kelas,Meeting,Skor,Total,Waktu,Essay1,Essay2,Essay3,Essay4,Essay5\n';
+  all.forEach((r,i)=>{
+    csv+=[i+1, r.name, r.kelas||'-', r.meeting, r.score, r.total, r.time, r.essay1, r.essay2, r.essay3, r.essay4, r.essay5].map(csvEsc).join(',')+'\n';
+  });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hasil_lkpd_discussion_text_part2.csv'; a.click();
+  sndClick();
+}
+async function clearResults(){
+  const ok = await showConfirm('Yakin ingin menghapus semua data Hasil Kerja LKPD? Tindakan ini tidak bisa dibatalkan.');
+  if(!ok) return;
+  try{
+    safeStorage.remove('discArgLabResults');
+    if(API_URL){ await resetSubmissionsOnBackend(resultsPassCache); }
+    await renderResultsTable();
+    sndOk();
+  } catch(err){
+    sndNo();
+    document.getElementById('resSourceNote').innerHTML='<p style="color:var(--danger); font-size:16.5px;">⚠ Gagal menghapus data: '+String(err.message||err)+'</p>';
+  }
+}
+
+/* ===================== RESET BUTTON ===================== */
+document.getElementById('resetBtn').onclick=()=>{
+  if(confirm('Reset progres Theory / Simulation / Worksheet pada tampilan saat ini?')){
+    sndClick(); renderAll();
+  }
+};
+
+/* ===================== RENDER ALL ===================== */
+function renderAll(){ renderTheory(); renderSim(); renderLkpd(); }
+renderAll();
+</script>
+</body>
+</html>
